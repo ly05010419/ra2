@@ -3,7 +3,6 @@ import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-process.env.TIDAL_PROCEDURAL = '1'
 
 const { app, script } = await import('./scene.mjs')
 const template = await readFile('src/template.html', 'utf8')

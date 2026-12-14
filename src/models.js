@@ -689,16 +689,6 @@ const shrub=cluster(100,groveRandom)
 // Replace the approximate buildings, power plants, and vehicles with the
 // actual evaluated Blender meshes. All of these remain real geometry.
 for(const child of [...base.children])if(child.userData.replaceWithBlender)base.remove(child)
-for(const object of BLENDER_GEOMETRY.objects.filter(o=>!['营房庭院','精炼区','车库地基'].includes(o.name)))for(const part of object.m){
- const geometry=new T.BufferGeometry()
- geometry.setAttribute('position',new T.BufferAttribute(part.p,3))
- geometry.setAttribute('normal',new T.BufferAttribute(part.n,3))
- geometry.setIndex(new T.BufferAttribute(part.ix,1))
- geometry.computeBoundingSphere()
- const color=new T.Color().setRGB(part.color[0],part.color[1],part.color[2],T.SRGBColorSpace)
- const material=new T.MeshStandardMaterial({color,roughness:.72,metalness:.2})
- const mesh=new T.Mesh(geometry,material);mesh.name=object.name;mesh.userData.castStock=true;mesh.userData.asset=object.name;mesh.frustumCulled=false;base.add(mesh)
-}
 // Batch repeated components while retaining the original transforms.
 function batch(){
  base.updateMatrixWorld(true)

@@ -187,30 +187,6 @@ function start(){
   if(e.code==='KeyP')performanceHud.toggle()
  }
  resize();view(true);updateQuality()
- // A local preview can follow new builds without a server or any network
- // requests. Restore the viewer's angle and focus after a new build lands.
- if(!$('#verify')&&location.protocol==='file:'&&new URLSearchParams(location.search).has('live')){
-  const saved=sessionStorage.getItem('tidalPerspective')
-  if(saved){
-   sessionStorage.removeItem('tidalPerspective')
-   const v=JSON.parse(saved)
-   view(v.model);angle=v.angle;pitch=v.pitch;zoom=v.zoom;focus.fromArray(v.focus);update()
-  }
-  const check=setInterval(()=>{
-   if(Date.now()-window.tidalBuild>7200000){clearInterval(check);return}
-   if(document.hidden||drag)return
-   const tag=document.createElement('script')
-   tag.src='./build-version.js?t='+Date.now()
-   tag.onload=()=>{
-    tag.remove()
-    if(window.tidalAvailable<=window.tidalBuild)return
-    sessionStorage.setItem('tidalPerspective',JSON.stringify({angle,pitch,model,zoom,focus:focus.toArray()}))
-    location.reload()
-   }
-   tag.onerror=()=>{tag.remove();clearInterval(check)}
-   document.head.appendChild(tag)
-  },5000)
- }
  // The review page can be opened in a background window with animation
  // callbacks throttled. Bake before enabling capture, independently of rAF.
  scene.overrideMaterial=lighting

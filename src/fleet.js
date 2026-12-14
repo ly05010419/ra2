@@ -191,7 +191,6 @@
  const shared=new Map()
  poses.forEach(([u,v,a,sz,sy,x,y,yaw,l,h,w],i)=>{
   const name='车辆 '+(i+1),parts=assets.filter(m=>(m.userData.asset||m.name)===name)
-  if(!parts.length)return
   const g=group(x,y,yaw)
   g.name=name
   g.scale.set(l,h,w)
@@ -206,7 +205,7 @@
   }
   upper.updateMatrix()
   const normalMatrix=new T.Matrix3().getNormalMatrix(upper.matrix)
-  let tyreBottom=Infinity
+  let tyreBottom=proceduralVehicle(g,upper,i)
   for(const m of parts){
    // Matching castings have the same topology once the source placement is
    // removed. Keep the two turned roof variants independent.
