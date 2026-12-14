@@ -16,7 +16,7 @@ import swell from './swell.glsl?raw'
 import terrain from './terrain.glsl?raw'
 import yard from './yard.glsl?raw'
 
-const chunks = {
+export const chunks = {
   alloy,
   contact,
   'finish-sampling': finishSampling,

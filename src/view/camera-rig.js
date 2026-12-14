@@ -4,7 +4,7 @@ import * as T from 'three'
 
 import { H, PI, W, vec } from '../engine/kit.js'
 import { homeFocus, homePitch, placeCamera } from './camera.js'
-const HOME_ANGLE = PI / 4
+export const HOME_ANGLE = PI / 4
 const MAX_PITCH = 1.48
 const MIN_DRAG_PITCH = 0.24
 const MIN_ZOOM = 0.85
@@ -18,20 +18,21 @@ const ZOOM_PER_WHEEL_UNIT = 0.0015
  * Lowest pitch at which the top corners of the view still fall on the
  * finite island mesh, for a camera focused `focusDistance` from the origin.
  */
-function minimumPitch(fov, focusDistance, zoom) {
+export function minimumPitch(fov, focusDistance, zoom) {
   const half = (fov * PI) / 360
   const limit = 5100 - focusDistance
   return half + Math.asin(Math.min(0.97, (624 * Math.cos(half) * Math.hypot(1, W / H)) / (zoom * limit)))
 }
 
 /** Largest 16:9 rectangle centred in a window of the given size. */
-function letterbox(scale, width, height) {
+export function letterbox(scale, width, height) {
   const w = scale * W,
     h = scale * H
   return { x: (width - w) / 2, y: (height - h) / 2, w, h }
 }
 
-const zoomStep = (zoom, deltaY) => T.MathUtils.clamp(zoom * Math.exp(-deltaY * ZOOM_PER_WHEEL_UNIT), MIN_ZOOM, MAX_ZOOM)
+export const zoomStep = (zoom, deltaY) =>
+  T.MathUtils.clamp(zoom * Math.exp(-deltaY * ZOOM_PER_WHEEL_UNIT), MIN_ZOOM, MAX_ZOOM)
 
 export function createCameraRig(camera, onChange) {
   const state = { model: true, angle: HOME_ANGLE, pitch: homePitch, zoom: 1, focus: homeFocus.clone(), scale: 1 }

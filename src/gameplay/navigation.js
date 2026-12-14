@@ -4,7 +4,7 @@ import * as T from 'three'
 
 import { R, vec } from '../engine/kit.js'
 /** Signed distance (world units) from the mean shoreline; negative is in the sea. */
-function shoreClearance(x, z) {
+export function shoreClearance(x, z) {
   // Mean shoreline. Navigation leaves a margin for the surf displacement.
   const e = (x - z) * R,
     s = (x + z) * R
