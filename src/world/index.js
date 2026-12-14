@@ -28,6 +28,6 @@ import './calibration/profiles.js'
 import './calibration/sections.js'
 import './calibration/nursery.js'
 import './vegetation/headland.js'
-import { batch } from './batch.js'
 
+import { batch } from './batch.js'
 export const world = batch()

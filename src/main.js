@@ -1,7 +1,8 @@
+import './world/index.js'
 import * as T from 'three'
 import { H, PI, W, ground, scene, vec } from './engine/kit.js'
-import { world } from './world/index.js'
 import { assemblyPoses } from './world/calibration/registration.js'
+import { world } from './world/index.js'
 import {
   bake,
   bakeUnitShadows,
