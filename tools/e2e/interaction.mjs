@@ -102,8 +102,8 @@ async function main() {
   const { browser, page, errors } = await openGame(target.href, { viewport: VIEWPORT })
   let states
   try {
-    // Hide the toolbar and hint: their fade timers would make shots racy.
-    await page.addStyleTag({ content: 'nav,#controls{visibility:hidden!important}' })
+    // Hide the toolbar, hint and performance panel: their timers make shots racy.
+    await page.addStyleTag({ content: 'nav,#controls,#performance{visibility:hidden!important}' })
     states = await runScenario(page, name => page.screenshot({ path: join(out, `${name}.png`) }))
   } finally {
     await browser.close()
