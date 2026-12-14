@@ -30,4 +30,4 @@ import './calibration/nursery.js'
 import './vegetation/headland.js'
 import { batch } from './batch.js'
 
-export const world=batch()
+export const world = batch()

@@ -24,7 +24,14 @@ async function main() {
     await run('tools/visual/compare.mjs', [])
     await run('tools/visual/shaders.mjs', ['--url', url, '--mode', 'check'])
     await run('tools/e2e/interaction.mjs', ['--url', url, '--expected', 'tests/e2e/baseline/state.json'])
-    await run('tools/visual/compare.mjs', ['--expected', 'tests/e2e/baseline', '--actual', 'tests/e2e/current', '--diff', 'tests/e2e/diff'])
+    await run('tools/visual/compare.mjs', [
+      '--expected',
+      'tests/e2e/baseline',
+      '--actual',
+      'tests/e2e/current',
+      '--diff',
+      'tests/e2e/diff',
+    ])
   } finally {
     await server.close()
   }
