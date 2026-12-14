@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  define: { __TIDAL_BUILD__: JSON.stringify('test') },
+  define: { __TIDAL_BUILD__: JSON.stringify('test'), __TIDAL_PUBLIC__: 'false' },
   test: {
     include: ['tests/unit/**/*.test.js'],
     exclude: ['**/._*', '**/node_modules/**'],

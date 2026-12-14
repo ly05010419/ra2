@@ -21,6 +21,9 @@ import { installReferenceCapture, installStudies } from './debug/studies.js'
 const $ = s => document.querySelector(s),
   canvas = $('canvas'),
   bar = $('nav')
+// Public builds (the Vercel deployment) hide the toolbar and stay on the
+// fixed 2K real-time buffer; original quality is only for local work.
+const PUBLIC_BUILD = __TIDAL_PUBLIC__
 
 // Throw shader compile errors during the benchmark so failures are visible.
 function failOnShaderErrors(renderer) {
@@ -58,6 +61,7 @@ function start() {
   const camera = makeCamera()
   const hud = createPerformanceHud()
   const options = new URLSearchParams(location.search)
+  if (PUBLIC_BUILD) bar.style.display = 'none'
   if (options.has('fps-check')) failOnShaderErrors(renderer)
 
   // Shared frame flags: paused freezes time, dirty requests a redraw and
@@ -71,7 +75,7 @@ function start() {
     rig,
     button: $('#qualityToggle'),
     modeLabel: $('#performance-mode'),
-    fullQuality: options.has('quality') || !!$('#verify'),
+    fullQuality: !PUBLIC_BUILD && (options.has('quality') || !!$('#verify')),
     invalidate,
   })
   const toolbar = createToolbar(bar)
@@ -95,7 +99,7 @@ function start() {
     reset: rig.reset,
     toggleInputLog: inputTrace.toggle,
     togglePerformance: hud.toggle,
-    toggleQuality: () => quality.toggle(() => (session.shadowDirty = true)),
+    toggleQuality: () => PUBLIC_BUILD || quality.toggle(() => (session.shadowDirty = true)),
     togglePause: () => {
       session.paused = !session.paused
       toolbar.showPaused(session.paused)

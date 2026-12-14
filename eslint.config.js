@@ -9,7 +9,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
-      globals: { ...globals.browser, __TIDAL_BUILD__: 'readonly' },
+      globals: { ...globals.browser, __TIDAL_BUILD__: 'readonly', __TIDAL_PUBLIC__: 'readonly' },
     },
     rules: {
       'no-unused-vars': ['error', { args: 'none' }],

@@ -2,7 +2,11 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   // Stamped into exported input logs so a trace can be matched to its build.
-  define: { __TIDAL_BUILD__: JSON.stringify(new Date().toISOString()) },
+  define: {
+    __TIDAL_BUILD__: JSON.stringify(new Date().toISOString()),
+    // Vercel sets VERCEL=1 during its builds; TIDAL_PUBLIC=1 reproduces that locally.
+    __TIDAL_PUBLIC__: JSON.stringify(process.env.VERCEL === '1' || process.env.TIDAL_PUBLIC === '1'),
+  },
   server: { host: '127.0.0.1', port: 5173 },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {
