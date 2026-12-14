@@ -1,8 +1,9 @@
 // Concrete edging blocks remain exposed along the road and at the turn
 // into the shop yard. Grass can come through chipped edges of the forms.
-import { R, base, box, ground, part, rand, vec, withSeed } from '../../engine/kit.js'
+import { R, base, box, createRandom, ground, part, vec } from '../../engine/kit.js'
 import { foliageMesh } from '../layout.js'
-withSeed(281409, () => {
+{
+  const rand = createRandom(281409)
   function stone(u, v, h, w, d, light) {
     const center = ground(u - v, (u + v) * 0.5)
     const slab = box(base, light ? 0xada491 : 0x958773, center.x, 0.95, center.z, w / R, h, d / R)
@@ -54,4 +55,4 @@ withSeed(281409, () => {
     }
   }
   for (let i = 0; i < tips.length; i++) part(base, foliageMesh(tips[i]), jade[i], 0, 0, 0)
-})
+}

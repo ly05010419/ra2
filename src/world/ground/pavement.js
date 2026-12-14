@@ -1,9 +1,10 @@
 // Graded asphalt, expansion joints and the coastal retaining wall. The
 // stonework is closed geometry so the wall casts a broken, stepped shadow.
 import * as T from 'three'
-import { PI, ball, base, box, ground, part, rand, vec, withSeed } from '../../engine/kit.js'
+import { PI, ball, base, box, createRandom, ground, part, vec } from '../../engine/kit.js'
 import { aprons, road } from '../layout.js'
-withSeed(407112, () => {
+{
+  const rand = createRandom(407112)
   const walk = (x, y) => ground(x, y)
   function roundedBlock(w, h, d, r) {
     const geo = new T.BoxGeometry(w, h, d, 4, 4, 4)
@@ -116,4 +117,4 @@ withSeed(407112, () => {
       brokenAggregate(a - b, (a + b) * 0.5, 0.4 + rand() ** 4 * 1.6)
     }
   }
-})
+}

@@ -14,18 +14,10 @@ export function ground(u, v) {
 export const scene = new T.Scene(),
   base = new T.Group()
 scene.add(base)
-// One shared stream for scene construction. Modules that need an
-// independent sequence run inside withSeed, which restores the stream.
-let seed = 47
-export const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-export function withSeed(value, build) {
-  const saved = seed
-  seed = value
-  try {
-    return build()
-  } finally {
-    seed = saved
-  }
+/** Linear congruential generator in [0, 1). Each module owns its own stream. */
+export function createRandom(seed) {
+  let state = seed >>> 0
+  return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 export const navy = 0x203248,
   steel = 0x758693,
@@ -53,10 +45,6 @@ export function group(x, y, yaw = 0) {
   g.position.copy(ground(x, y))
   g.rotation.y = yaw
   base.add(g)
-  return g
-}
-export function detailGroup(g) {
-  g.userData.replaceWithBlender = true
   return g
 }
 export const cube = new T.BoxGeometry(),

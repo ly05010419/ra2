@@ -6,179 +6,17 @@ import {
   ball,
   base,
   beam,
-  black,
-  blue,
   box,
-  dark,
-  detailGroup,
-  gold,
+  createRandom,
   ground,
   group,
   navy,
   part,
-  rand,
   silver,
   steel,
   tube,
   vec,
 } from '../engine/kit.js'
-function platform(g, w, d) {
-  box(g, 0x596068, 0, 3, 0, w + 14, 6, d + 14)
-  box(g, navy, 0, 8, 0, w + 6, 5, d + 6)
-}
-function vault(g, x, z, w, d, h) {
-  const r = w / 2,
-    level = h - r,
-    garage = d > 220,
-    refinery = w === 160,
-    main = w === 150
-  if (garage) {
-    box(g, black, x, level / 2, z - 30, w, level, d - 60)
-    for (const s of [-1, 1]) box(g, navy, x + s * (r - 5), level / 2, z, 10, level, d)
-    part(
-      g,
-      new T.CylinderGeometry(r - 1, r - 1, d - 59, 48, 1, false, -PI / 2, PI),
-      black,
-      x,
-      level,
-      z - 30,
-    ).rotation.x = -PI / 2
-    for (let i = 0; i < 8; i++) box(g, gold, x, 11, z + d / 2 - i * 7, w * 0.8, 1, 3)
-  } else box(g, steel, x, level / 2, z, w, level, d)
-  function roof(c, radius, len, off) {
-    const geo = new T.CylinderGeometry(radius, radius, len, 48, 1, c !== silver || garage, -PI / 2, PI)
-    part(g, geo, c, x, level, z + off).rotation.x = -PI / 2
-  }
-  roof(silver, r, d, 0)
-  for (let i = 0; i <= 6; i++) roof(i === 0 || i === 6 ? blue : steel, r + 2, i % 3 ? 2 : 6, d * (i / 6 - 0.5))
-  for (const sign of [-1, 1]) {
-    const face = z + sign * (d * 0.5 + 3)
-    for (const [rad, col, size] of [
-      [r, navy, 5],
-      [r - 4, steel, 4],
-      [r - 9, dark, 5],
-    ]) {
-      const ring = new T.TorusGeometry(rad, size * 0.5, 6, 36, PI)
-      part(g, ring, col, x, level, face)
-    }
-    for (let i = 0; i < 13; i++) {
-      const a = (PI * i) / 12
-      tube(
-        g,
-        silver,
-        x + (r - 4) * Math.cos(a),
-        level + (r - 4) * Math.sin(a),
-        face + 3 * sign,
-        1.3,
-        2,
-        1,
-        6,
-      ).rotation.x = PI / 2
-    }
-    for (const side of [-1, 1]) {
-      const X = x + side * (r - 5)
-      box(g, steel, X, level * 0.48, face, 8, level, 9)
-      box(g, navy, X, 12, face, 16, 24, 16)
-      box(g, silver, X, 24, face, 16, 3, 16)
-    }
-  }
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 5; i++) {
-      const Z = z + d * ((i + 0.5) / 5 - 0.5)
-      box(g, steel, x + s * (r + 3), 11, Z, 7, 18, d * 0.18)
-      box(g, black, x + s * (r + 3), level * 0.63, Z, 2, level * 0.24, d * 0.14)
-      box(g, blue, x + s * (r + 5), level * 0.63, Z, 2, level * 0.17, d * 0.13)
-      box(g, gold, x + s * (r + 4), level * 0.42, Z, 2, 2, d * 0.17)
-    }
-    for (const Y of [level + 1, level + 6]) box(g, steel, x + s * (r + 2), Y, z, 3, 3, d + 4)
-    for (let i = 0; i < 6; i++) {
-      const a = s * 0.58,
-        Z = z + d * ((i + 0.5) / 6 - 0.5)
-      if (garage) {
-        box(g, blue, x + Math.sin(a) * r, level + Math.cos(a) * r, Z, 17, 3, d * 0.136).rotation.z = -a
-        box(g, steel, x + Math.sin(a) * (r + 2), level + Math.cos(a) * (r + 2), Z, 13, 1, d * 0.114).rotation.z = -a
-      }
-    }
-    box(g, blue, x + s * r, level * 0.62, z, 5, level * 0.33, d)
-    for (let i = 0; i < 6; i++) box(g, navy, x + s * (r + 2), level / 2, z + d * (i / 5 - 0.5), 6, level, 5)
-  }
-  const front = z + d / 2 + 4
-  if (!garage) {
-    box(g, navy, x, level * 0.63, front, w * 0.78, level * 1.25, 7)
-    for (let i = 0; i < 15; i++) box(g, dark, x, 6 + i * level * 0.075, front + 4, w * 0.69, level * 0.06, 3)
-    for (let i = 0; i < 13; i++) box(g, steel, x, 9 + i * level * 0.075, front + 5, w * 0.68, 1.15, 3)
-    if (main || refinery) {
-      part(g, new T.CircleGeometry(r - 10, 32, 0, PI), navy, x, level, front - 1)
-      for (let i = 0; i < 6; i++) box(g, dark, x, level * 1.25 + i * 5, front, 66 - i * 4, 2, 2)
-    }
-  }
-  const apron = garage ? 81 : w > 120 ? 58 : 32
-  box(g, steel, x, 5, front + apron / 2, w * 0.76, 5, apron).rotation.x = 0.1
-  for (let side of [-1, 1]) {
-    box(g, navy, x + side * w * 0.32, 7, front + apron / 2, 11, 4, apron).rotation.x = 0.1
-    for (let i = 0; i < apron / 4; i++) box(g, silver, x + side * w * 0.32, 12 - i * 0.4, front + 4 * i, 9, 1, 2)
-    box(g, steel, x + side * w * 0.36, level * 0.62, front + 5, 4, level * 1.22, 5)
-    if (!garage) box(g, silver, x + side * w * 0.087, level * 1.33, front + 6, w * 0.2, 6, 3).rotation.z = side * 0.51
-  }
-  if (!garage)
-    for (let i = -3; i <= 3; i++) box(g, gold, x + i * w * 0.09, 9, front + 31, w * 0.04, 1, 7).rotation.y = -0.4
-  if (garage) {
-    box(g, silver, x, h + 3, z, w * 0.28, 6, d * 0.92)
-    for (let i = -3; i <= 3; i++) {
-      box(g, navy, x, h + 6.5, z + i * d * 0.12, w * 0.21, 2, d * 0.065)
-      for (let j = -2; j <= 2; j++) box(g, steel, x + j * 5, h + 8, z + i * d * 0.12, 2, 2, d * 0.07)
-    }
-  } else if (refinery) {
-    box(g, blue, x, h + 3, z, 48, 9, 147)
-    for (let i = -1; i <= 1; i++) {
-      tube(g, navy, x, h + 9, z + 46 * i, 14, 5)
-      tube(g, silver, x, h + 13, z + 46 * i, 12, 4, 0.78)
-    }
-    for (let j = 0; j < 3; j++) {
-      const X = x + 26 + 12 * j
-      tube(g, steel, X, 56, front + 15, 4, 50)
-      for (let k = 0; k < 4; k++) tube(g, silver, X, 35 + k * 14, front + 15, 5, 3)
-      const elbow = new T.TorusGeometry(13, 4, 8, 12, PI * 0.5)
-      part(g, elbow, steel, X, 81, front + 2).rotation.y = -PI / 2
-    }
-  } else if (main) {
-    for (const a of [-1, 1]) {
-      box(g, silver, x, h + 3, z + a * 44, 30, 7, 77)
-      box(g, blue, x + 15, h, z + a * 44, 5, 6, 78)
-      box(g, navy, x + 75, 23, z + a * 43, 9, 32, 78).rotation.z = -0.3
-      box(g, steel, x + 80, 23, z + a * 43, 7, 26, 75).rotation.z = -0.3
-    }
-    roof(navy, r + 4, 10, 0)
-    for (const Z of [z + 41, z - 46]) box(g, dark, x + 70, level + 22, Z, 3, 14, 14).rotation.z = 0.34
-  } else {
-    for (const Z of [-56, 0, 56]) roof(blue, r + 3, 6, Z)
-    for (let i = -2; i <= 2; i++) box(g, 0x437a60, x + r + 5, 23, z + i * 21, 4, 21, 8)
-  }
-}
-function chimney(g, x, z, k = 1) {
-  const t = new T.Group()
-  t.position.set(x, 0, z)
-  t.scale.setScalar(k)
-  g.add(t)
-  for (const [y, r, h, c, f] of [
-    [11, 48, 22, navy],
-    [35, 43, 32, steel],
-    [55, 47, 10, blue],
-    [70, 42, 22, silver, 0.54],
-    [112, 23, 65, steel, 0.74],
-    [152, 20, 20, navy],
-    [165, 21, 9, silver],
-    [170, 15, 1, black],
-  ])
-    tube(t, c, 0, y, 0, r, h, f)
-  for (let i = 0; i < 14; i++) {
-    const a = (i * PI) / 7
-    box(t, steel, Math.sin(a) * 20, 151, Math.cos(a) * 20, 3, 18, 3).rotation.y = a
-    box(t, navy, Math.sin(a) * 43, 32, Math.cos(a) * 43, 5, 31, 5).rotation.y = a
-  }
-  for (let y of [16, 22, 44, 58, 139, 160]) tube(t, silver, 0, y, 0, y < 60 ? 46 : 21, 2)
-  for (let i = 0; i < 4; i++) tube(t, navy, 0, 83 + i * 17, 0, 24 - i * 1.55, 3)
-}
 function banner(x, y, h) {
   const g = group(x, y, PI / 4)
   tube(g, steel, 0, h / 2, 0, 1.7, h)
@@ -205,94 +43,9 @@ function banner(x, y, h) {
   for (let i = 0; i < 18; i++) box(g, navy, i * 3, h - 14 - 4 * Math.sin(i * 0.35), 0, 3.1, 24, 1)
   for (let s of [-1, 1]) box(g, silver, 24 + s * 7, h - 14, 1, 15, 4, 1).rotation.z = s * 0.4
 }
-{
-  const g = detailGroup(group(688, 563))
-  platform(g, 224, 210)
-  vault(g, 44, -4, 150, 180, 158)
-  for (let z of [-55, 27]) {
-    tube(g, navy, -71, 50, z, 34, 90)
-    tube(g, steel, -71, 95, z, 35, 12)
-    tube(g, dark, -71, 102, z, 26, 4)
-    box(g, blue, -102, 92, z, 16, 101, 49)
-    box(g, silver, -102, 145, z, 19, 7, 52)
-  }
-  const a = detailGroup(group(578, 583))
-  for (const [y, r, h, c] of [
-    [16, 36, 32, navy],
-    [50, 21, 54, gold],
-    [78, 27, 17, blue],
-    [91, 22, 9, silver],
-  ])
-    tube(a, c, 0, y, 0, r, h)
-  for (let j of [-7, 7]) box(a, gold, 48, 60 + j, 0, 98, 5, 12)
-  for (let i = 0; i < 8; i++) box(a, gold, 29 + i * 9, 60, 0, 4, 16, 6).rotation.z = i % 2 ? 0.6 : -0.6
-  box(a, dark, 96, 39, 0, 2, 38, 2)
-  for (let i = 0; i < 16; i++) {
-    const t = (i * PI) / 8
-    box(a, steel, Math.cos(t) * 26, 78, Math.sin(t) * 26, 3, 15, 3)
-    box(a, navy, Math.cos(t) * 21, 47, Math.sin(t) * 21, 4, 35, 4)
-  }
-  for (let y of [6, 25, 32, 66, 87, 94]) tube(a, steel, 0, y, 0, y < 32 ? 38 : 27, 2)
-  for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 2; j++) box(g, j ? steel : navy, -88 + i * 20, 13 + j * 10, 86, 17, 16, 19)
-}
-{
-  const g = detailGroup(group(1060, 441, PI / 2))
-  platform(g, 146, 265)
-  vault(g, 0, 0, 145, 250, 116)
-  chimney(g, 0, -133, 0.79)
-  for (const s of [-1, 1]) {
-    box(g, blue, 75 * s, 61, -113, 16, 119, 56)
-    box(g, silver, 75 * s, 123, -113, 19, 7, 60)
-  }
-}
-{
-  const g = detailGroup(group(667, 249, PI / 2))
-  platform(g, 176, 184)
-  vault(g, 0, 5, 160, 169, 116)
-  for (const x of [-55, 55]) chimney(g, x, -87, 1.02)
-  box(g, steel, 0, 23, 106, 108, 19, 51)
-  for (let i = 0; i < 70; i++)
-    part(g, ball, rand() > 0.5 ? 0x9a562f : 0xd48847, rand() * 94 - 47, 32 + rand() * 9, 88 + rand() * 40, 6, 6, 6)
-}
-{
-  const g = detailGroup(group(366, 360))
-  platform(g, 200, 119)
-  for (const x of [-51, 51]) vault(g, x, 0, 90, 116, 79)
-  chimney(g, -80, -39, 0.56)
-}
 banner(346, 675, 232)
 banner(333, 332, 185)
 banner(975, 397, 181)
-for (const [x, y] of [
-  [500, 727],
-  [790, 904],
-]) {
-  const g = detailGroup(group(x, y))
-  tube(g, navy, 0, 37, 0, 49, 74)
-  tube(g, steel, 0, 78, 0, 43, 12)
-  for (let i = 0; i < 12; i++) {
-    const a = (i * PI) / 6
-    box(g, steel, 49 * Math.cos(a), 40, 49 * Math.sin(a), 4, 55, 4)
-  }
-  for (let j = 0; j < 6; j++) tube(g, steel, 0, 20 + j * 9, 0, 50, 2)
-  tube(g, new T.MeshBasicMaterial({ color: 0xffae53 }), 0, 85, 0, 36, 4)
-  for (let i = 0; i < 3; i++) {
-    const a = (i * PI * 2) / 3 - 0.72,
-      X = 51 * Math.cos(a),
-      Z = 51 * Math.sin(a)
-    for (const [h, r, l, c, f] of [
-      [8, 25, 16, navy],
-      [24, 22, 17, steel, 0.8],
-      [50, 19, 38, blue],
-      [76, 19, 14, steel, 0.65],
-      [99, 12, 33, navy],
-      [117, 15, 6, silver],
-      [121, 10, 2, dark],
-    ])
-      tube(g, c, X, h, Z, r, l, f)
-  }
-}
 {
   // Blue enamel housings on stepped concrete pads. The different orientations
   // and tilted panel planes stay in the local coordinate frame of each tower.
@@ -384,54 +137,6 @@ for (const [x, y] of [
     }
   }
 }
-function vehicle(x, y, type) {
-  const g = detailGroup(group(x, y, type === 2 ? PI : 0))
-  const c = type === 2 ? 0xa5804c : silver
-  for (const s of [-1, 1]) {
-    box(g, dark, 0, 10, s * 21, 73, 18, 11)
-    for (let i = -3; i <= 3; i++) tube(g, steel, i * 10, 10, s * 27, 4.7, 2, 1, 10).rotation.x = PI / 2
-    box(g, steel, 0, 20, s * 21, 78, 4, 14)
-    for (let i = -3; i <= 3; i++) {
-      box(g, c, i * 10, 14, s * 27, 9, 10, 3)
-      box(g, c, i * 10, 22, s * 22, 9, 2, 11)
-    }
-    box(g, blue, 22, 26, s * 14, 12, 3, 5)
-    box(g, silver, 39, 19, s * 15, 3, 3, 6)
-  }
-  box(g, steel, 0, 17, 0, 78, 17, 34)
-  box(g, c, -5, 25, 0, 64, 6, 35)
-  box(g, c, 32, 22, 0, 16, 5, 34).rotation.z = -0.49
-  for (let j = 0; j < 6; j++) box(g, navy, -32 + j * 2, 29, 0, 1, 1, 26)
-  if (type === 0) {
-    tube(g, blue, 0, 30, 0, 21, 6, 1, 8)
-    tube(g, c, 0, 37, 0, 22, 11, 0.74, 8)
-    tube(g, steel, -4, 44, 0, 9, 4)
-    box(g, navy, 4, 45, 5, 9, 4, 7)
-    box(g, steel, 38, 38, 0, 53, 4, 4)
-    box(g, c, 23, 38, 0, 19, 8, 8)
-  } else if (type === 1) {
-    tube(g, navy, -7, 34, 0, 16, 12)
-    for (let s of [-1, 1]) {
-      box(g, steel, -7, 49, s * 14, 40, 25, 25)
-      for (let i of [-5, 5]) for (let j of [-5, 5]) box(g, dark, 14, 49 + i, s * 14 + j, 2, 8, 8)
-    }
-  } else {
-    box(g, c, -6, 39, 0, 56, 24, 43)
-    for (let j = -2; j <= 2; j++) box(g, steel, -6 + j * 11, 52, 0, 3, 3, 42)
-  }
-}
-for (const p of [
-  [910, 834, 0],
-  [1141, 719, 0],
-  [1374, 598, 0],
-  [976, 743, 1],
-  [1207, 624, 1],
-  [781, 162, 2],
-  [850, 198, 2],
-])
-  vehicle(...p)
-// Reserve the original six crew seeds. The rigged figures are built in crew.js.
-for (let i = 0; i < 6; i++) rand()
 export const terrain = group(1024, 576, PI / 4)
 const earth = new T.PlaneGeometry(6400, 6400, 40, 40)
 part(terrain, earth, 0x858749, 0, -2, 0).rotation.x = -PI / 2
@@ -454,6 +159,8 @@ const aggregate = [
 // Mix grades for the poured sections of each apron. One grade covers the
 // entire slab (including its edges) and changes only the diffuse albedo.
 export const pours = []
+// Seeded where the slab colours used to start in a shared scene-wide stream.
+const pourRandom = createRandom(3263557717)
 for (const [u, U, v, V, n, m, type] of aprons) {
   const g = group((u + U - v - V) / 2, (u + U + v + V) / 4)
   const w = (U - u) / R,
@@ -462,7 +169,7 @@ for (const [u, U, v, V, n, m, type] of aprons) {
   for (let i = 0; i < n; i++)
     for (let j = 0; j < m; j++) {
       const pallet = u === 412 ? [0xc9bdab, 0xc0b5a5, 0xc5b6a3, 0xcebfab] : aggregate[type]
-      const color = pallet[Math.floor(rand() * 4)]
+      const color = pallet[Math.floor(pourRandom() * 4)]
       // The cut edge slabs have a different width than the new slabs
       // in the middle of the apron. The contraction joints are true gaps.
       const us = u === 1201 ? 35.06 : u === 412 ? 35.69 : u === 814 && v === 121 ? 34.12 : (U - u) / n
@@ -481,7 +188,7 @@ for (const [u, U, v, V, n, m, type] of aprons) {
         0.12,
         (c + d1 - v - V) * R,
         (b - a) / R - joint,
-        0.68 + rand() * 0.1,
+        0.68 + pourRandom() * 0.1,
         (d1 - c) / R - joint,
       )
       const key = [u, v].join('/')
@@ -500,13 +207,7 @@ for (const s of [-1, 1]) {
   for (let i = -698; i <= 698; i += 81) box(road, 0xc5b49a, s * 62, 0.58, i, 1.65, 0.13, 26)
 }
 for (let j = 0; j < 3; j++) box(road, 0xb5aa98, (-62 + j * 24) / R, 2, -523 / R, 23.5 / R, 5, 11)
-// The remaining effects use the shared stream. Retain the former planting
-// pass's allocation, so changes in density never re-roll the other assets.
-for (let i = 0; i < 91205; i++) rand()
-const groveRandom = (() => {
-  let state = 0x5eada5
-  return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
-})()
+const groveRandom = createRandom(0x5eada5)
 export function foliageMesh(points, liveIndices) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(points, 3))
@@ -553,7 +254,7 @@ export function broadLeafMesh(points) {
   return mesh
 }
 // Five samples per leaf, including on the independently seeded courtyard trees.
-export function cluster(count, random = rand) {
+export function cluster(count, random) {
   const points = []
   for (let i = 0; i < count; i++) {
     const a = random() * 2 * PI,
@@ -993,6 +694,3 @@ export const shrub = cluster(100, groveRandom)
     }
   }
 }
-// Replace the approximate buildings, power plants, and vehicles with the
-// actual evaluated Blender meshes. All of these remain real geometry.
-for (const child of [...base.children]) if (child.userData.replaceWithBlender) base.remove(child)

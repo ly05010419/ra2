@@ -1,9 +1,10 @@
 // Service road. Its damaged end is a closed irregular prism. Fracture
 // networks, pale spalled margins and loose aggregate have independent meshes.
 import * as T from 'three'
-import { PI, R, ball, box, part, rand, vec, withSeed } from '../../engine/kit.js'
+import { PI, R, ball, box, createRandom, part, vec } from '../../engine/kit.js'
 import { road } from '../layout.js'
-withSeed(4316, () => {
+{
+  const rand = createRandom(4316)
   const deck = road.children[0]
   road.remove(deck)
   for (const m of [...road.children]) {
@@ -273,4 +274,4 @@ withSeed(4316, () => {
     const mesh = part(road, geom, color, 0, 0, 0)
     mesh.userData.pose = 94
   }
-})
+}

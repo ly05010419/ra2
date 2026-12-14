@@ -1,11 +1,12 @@
 // The trees north of the barracks cast shadows across the paving. Each
 // crown is an arrangement of leaf clusters with an independent branch frame.
-import { PI, ball, base, beam, ground, group, part, rand, vec, withSeed } from '../../engine/kit.js'
+import { PI, ball, base, beam, createRandom, ground, group, part, vec } from '../../engine/kit.js'
 import { cluster, shrub } from '../layout.js'
-withSeed(417, () => {
+{
+  const rand = createRandom(417)
   const bark = 0x42372a
   const crownColors = [0x262b17, 0x353a1e, 0x464a26, 0x4f5529]
-  const fronds = cluster(360)
+  const fronds = cluster(360, rand)
   function shadeTree(u, v, h, w) {
     const tree = group(u, v, rand() * PI)
     tree.userData.crown = { height: h, species: 3 }
@@ -50,4 +51,4 @@ withSeed(417, () => {
       r = rand() * 14 + 5
     part(base, shrub, crownColors[i % 4], p.x, -2, p.z, r, r * 1.5, r).rotation.y = i * 2.4
   }
-})
+}

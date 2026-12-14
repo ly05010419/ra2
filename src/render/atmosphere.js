@@ -4,7 +4,7 @@ import vaporFragment from './shaders/vapor.frag.glsl?raw'
 import * as T from 'three'
 // Wind carries steam away from each stack in world space. A depth-tested
 // cloud of soft parcels shares the opaque pass's depth buffer in every view.
-import { rand } from '../engine/kit.js'
+import { createRandom } from '../engine/kit.js'
 import { profileData } from '../world/calibration/profiles.js'
 import { stationData } from '../world/calibration/sections.js'
 import { composeShader } from './shaders/compose.js'
@@ -42,13 +42,15 @@ export let renderVapor
   const quad = new T.PlaneGeometry(2, 2)
   geometry.setIndex(quad.index)
   geometry.setAttribute('position', quad.attributes.position)
+  // Seeded where the steam parcels used to start in a shared scene-wide stream.
+  const random = createRandom(779856882)
   const params = [],
     origins = []
   const count = 216
   for (const xyz of anchors)
     for (let i = 0; i < count; i++) {
       origins.push(...xyz)
-      params.push((i + rand()) / count, rand() * 6.28, rand() * 6.28, rand())
+      params.push((i + random()) / count, random() * 6.28, random() * 6.28, random())
     }
   geometry.setAttribute('origin', new T.InstancedBufferAttribute(new Float32Array(origins), 3))
   geometry.setAttribute('drift', new T.InstancedBufferAttribute(new Float32Array(params), 4))
