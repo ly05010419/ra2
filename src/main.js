@@ -1,3 +1,13 @@
+import * as T from 'three'
+import { H, PI, W, ground, scene, vec } from './engine/kit.js'
+import { world } from './world/index.js'
+import { assemblyPoses } from './world/calibration/registration.js'
+import { bake, bakeUnitShadows, coating, drawWorld, intensity, lighting, makeUnitCasters, pass, setLiveMaterials, sunlight, time } from './render/effects.js'
+import { homeFocus, homePitch, makeCamera, placeCamera } from './view/camera.js'
+import { inputTrace } from './debug/input-trace.js'
+import { createTactics } from './gameplay/tactics.js'
+import { createPerformanceHud } from './debug/performance-hud.js'
+import { createFrameBenchmark } from './debug/frame-benchmark.js'
 const $=s=>document.querySelector(s),canvas=$('canvas'),bar=$('nav')
 function start(){
  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false})
