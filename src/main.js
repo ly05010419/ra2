@@ -20,7 +20,7 @@ function start(){
     .filter(Boolean).join('\n'))
   }
  }
- let model=true,paused=false,zoom=1,angle=PI/4,pitch=homePitch,drag=null,timer,dirty=true
+ let model=true,paused=options.has('paused'),zoom=1,angle=PI/4,pitch=homePitch,drag=null,timer,dirty=true
  const focus=homeFocus.clone()
  const groundPlane=new T.Plane(vec(0,1,0),0),ray=new T.Raycaster()
  let scale=1
@@ -197,6 +197,7 @@ function start(){
   if(e.code==='KeyP')performanceHud.toggle()
  }
  resize();view(true);updateQuality()
+ if(paused)$('#pause').textContent='播放'
  // The review page can be opened in a background window with animation
  // callbacks throttled. Bake before enabling capture, independently of rAF.
  scene.overrideMaterial=lighting

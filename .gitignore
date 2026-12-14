@@ -7,3 +7,5 @@ dist/
 tests/visual/current/
 tests/visual/diff/
 tests/perf/*.local.json
+tests/e2e/current/
+tests/e2e/diff/

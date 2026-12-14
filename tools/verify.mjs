@@ -1,5 +1,5 @@
-// Build the game, serve the build on a private port and run the pixel and
-// shader regression checks against it. Exit code is non-zero on any change.
+// Build the game, serve the build on a private port and run the pixel,
+// shader and interaction regression checks against it. Exit code is non-zero on any change.
 //
 //   npm run verify
 import { spawn } from 'node:child_process'
@@ -23,6 +23,8 @@ async function main() {
     await run('tools/visual/capture.mjs', ['--url', url])
     await run('tools/visual/compare.mjs', [])
     await run('tools/visual/shaders.mjs', ['--url', url, '--mode', 'check'])
+    await run('tools/e2e/interaction.mjs', ['--url', url, '--expected', 'tests/e2e/baseline/state.json'])
+    await run('tools/visual/compare.mjs', ['--expected', 'tests/e2e/baseline', '--actual', 'tests/e2e/current', '--diff', 'tests/e2e/diff'])
   } finally {
     await server.close()
   }

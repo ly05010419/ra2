@@ -1,0 +1,87 @@
+{
+ "home": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "orbit": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "zoom": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "pan": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "reset": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "turn-right": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "turn-left": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "coast-view": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": false,
+  "coastActive": true,
+  "pauseLabel": "播放"
+ },
+ "reset-again": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "box-select": {
+  "selectedUnits": 8,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "move-order": {
+  "selectedUnits": 8,
+  "moveMarkerShown": true,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ },
+ "unitsMoved": true,
+ "afterEscape": {
+  "selectedUnits": 0,
+  "moveMarkerShown": false,
+  "orbitActive": true,
+  "coastActive": false,
+  "pauseLabel": "播放"
+ }
+}
