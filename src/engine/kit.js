@@ -15,6 +15,8 @@ export const scene = new T.Scene(),
   base = new T.Group()
 scene.add(base)
 /** Linear congruential generator in [0, 1). Each module owns its own stream. */
+// Mirror signs for symmetric fittings.
+export const sides = [-1, 1]
 export function createRandom(seed) {
   let state = seed >>> 0
   return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
