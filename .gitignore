@@ -1,0 +1,9 @@
+# macOS / exFAT metadata
+._*
+.DS_Store
+
+node_modules/
+dist/
+tests/visual/current/
+tests/visual/diff/
+tests/perf/*.local.json
