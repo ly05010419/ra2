@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { PI, R, base, ground, vec } from '../engine/kit.js'
-import { strides, unitMotion } from '../render/effects.js'
+import { strides, unitMotion } from '../render/uniforms.js'
 import { inputTrace } from '../debug/input-trace.js'
 export function createTactics(camera, groundAt, viewport, invalidate) {
   const overlay = document.querySelector('#tactics')

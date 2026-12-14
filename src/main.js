@@ -3,19 +3,11 @@ import * as T from 'three'
 import { H, PI, W, ground, scene, vec } from './engine/kit.js'
 import { assemblyPoses } from './world/calibration/registration.js'
 import { world } from './world/index.js'
-import {
-  bake,
-  bakeUnitShadows,
-  coating,
-  drawWorld,
-  intensity,
-  lighting,
-  makeUnitCasters,
-  pass,
-  setLiveMaterials,
-  sunlight,
-  time,
-} from './render/effects.js'
+import { coating, intensity, pass, sunlight, time } from './render/uniforms.js'
+import { lighting, setLiveMaterials } from './render/materials.js'
+import { bakeUnitShadows, makeUnitCasters } from './render/unit-shadows.js'
+import { bake } from './render/bake.js'
+import { drawWorld } from './render/draw.js'
 import { homeFocus, homePitch, makeCamera, placeCamera } from './view/camera.js'
 import { inputTrace } from './debug/input-trace.js'
 import { createTactics } from './gameplay/tactics.js'
