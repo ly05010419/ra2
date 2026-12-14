@@ -182,38 +182,15 @@ import { PI, base, box, cube, mat, part, tube, vec } from '../../engine/kit.js'
     panel(roof, steel, -2.7, 45.2, -0.13, 3.65, 2.22, 4.81)
     panel(roof, zinc, 5.95, 37.68, -7.75, 7.23, 1.64, 6.39)
   }
-  // Keep the new cladding and the imported panels on a common mounting
-  // frame. The two vans have different roof orientations.
+  // Set the roof cladding on its mounting frame. The two vans have
+  // different roof orientations.
   function refit(g, roof) {
     const near = g.name === '车辆 4'
-    roof.updateMatrix()
-    const from = roof.matrix.clone().invert()
     roof.rotation.y = near ? 0.365 : -0.16
     roof.scale.set(near ? 0.967 : 0.87, 0.88, near ? 0.847 : 0.813)
     roof.position.set(-7.9, near ? 50.21 : 51.38, near ? -2.4 : -4.1)
     roof.position.sub(vec(-9, 48, 0).multiply(roof.scale).applyQuaternion(roof.quaternion))
     roof.updateMatrix()
-    const normal = new T.Matrix3().getNormalMatrix(roof.matrix.clone().multiply(from))
-    const q = vec()
-    for (const m of g.children) {
-      if (!m.isMesh || !m.name) continue
-      const geo = m.geometry,
-        p = geo.attributes.position,
-        n = geo.attributes.normal
-      const collar = m.material.color.getHex() === 0x616d7a
-      if (m.material.color.getHex() === 0xbfc6d0) m.material = mat(0xbec5ce)
-      for (let j = 0; j < p.count; j++) {
-        if (p.getY(j) < (collar ? 39.05 : 37.8)) continue
-        q.fromBufferAttribute(p, j).applyMatrix4(from)
-        q.z += Math.sign(q.z) * 1.76
-        q.applyMatrix4(roof.matrix)
-        p.setXYZ(j, q.x, q.y, q.z)
-        q.fromBufferAttribute(n, j).applyNormalMatrix(normal)
-        n.setXYZ(j, q.x, q.y, q.z)
-      }
-      geo.computeBoundingBox()
-      geo.computeBoundingSphere()
-    }
     for (const m of roof.children) m.position.z += Math.sign(m.position.z) * 1.76
     tube(g, seam, -9, 39.18, -0.9, 17.64, 4.5, 0.89, 24)
     tube(g, steel, -9, 37.56, -0.9, 20.2, 1.45, 0.98, 24)

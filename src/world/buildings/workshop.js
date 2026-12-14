@@ -1,7 +1,7 @@
-// Workshop fittings live in the Blender assemblies' local frames. They
+// Workshop fittings live in the assemblies' local frames. They
 // follow the parent buildings through the final registration pass.
 import * as T from 'three'
-import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../engine/kit.js'
+import { PI, ball, base, beam, box, ground, part, tube, vec } from '../../engine/kit.js'
 {
   const iron = 0x34363b,
     darkSteel = 0x46484c,
@@ -60,182 +60,17 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
     )
     return part(g, shape, color, x, y, z)
   }
-  // The export packs multiple solid parts into one mesh for each paint.
-  // Remove only complete, superseded parts and keep the remaining normals.
-  function omit(mesh, predicate) {
-    const geo = mesh.geometry,
-      p = geo.attributes.position,
-      index = geo.index.array
-    const exclude = new Uint8Array(p.count),
-      a = vec()
-    for (let i = 0; i < p.count; i++) exclude[i] = predicate(a.fromBufferAttribute(p, i))
-    const keep = []
-    for (let i = 0; i < index.length; i += 3) {
-      const a = index[i],
-        b = index[i + 1],
-        c = index[i + 2]
-      if (!exclude[a] || !exclude[b] || !exclude[c]) keep.push(a, b, c)
-    }
-    if (keep.length === 0) base.remove(mesh)
-    else if (keep.length !== index.length) geo.setIndex(keep)
-  }
-  // A rectangular clerestory goes through all three skins of the curved
-  // roof. Clip the few triangles which cross a jamb, keeping the normals at
-  // each new edge on the original sheet.
-  function aperture(mesh, planes) {
-    const geo = mesh.geometry,
-      { position, normal } = geo.attributes,
-      idx = geo.index.array
-    let p = position.array,
-      n = normal.array
-    const keep = []
-    for (let i = 0; i < idx.length; i += 3) {
-      const a = idx[i],
-        b = idx[i + 1],
-        c = idx[i + 2]
-      if (
-        planes.some(
-          ([k, v, s]) => (p[3 * a + k] - v) * s < 0 && (p[3 * b + k] - v) * s < 0 && (p[3 * c + k] - v) * s < 0,
-        )
-      ) {
-        keep.push(a, b, c)
-        continue
-      }
-      if (!Array.isArray(p)) {
-        p = Array.from(p)
-        n = Array.from(n)
-      }
-      let poly = [a, b, c]
-      for (const [k, v, s] of planes) {
-        if (poly.length < 3) break
-        const inner = [],
-          outer = []
-        let prev = poly[poly.length - 1],
-          d = (p[prev * 3 + k] - v) * s
-        for (const id of poly) {
-          const dist = (p[id * 3 + k] - v) * s
-          if (d < 0 !== dist < 0) {
-            const mid = p.length / 3,
-              mix = d / (d - dist)
-            for (let j = 0; j < 3; j++) {
-              p.push(p[3 * prev + j] * (1 - mix) + p[3 * id + j] * mix)
-              n.push(n[3 * prev + j] * (1 - mix) + n[3 * id + j] * mix)
-            }
-            inner.push(mid)
-            outer.push(mid)
-          }
-          if (dist < 0) outer.push(id)
-          else inner.push(id)
-          prev = id
-          d = dist
-        }
-        for (let j = 2; j < outer.length; j++) keep.push(outer[0], outer[j - 1], outer[j])
-        poly = inner
-      }
-    }
-    if (Array.isArray(p)) {
-      geo.setAttribute('position', new T.Float32BufferAttribute(p, 3))
-      geo.setAttribute('normal', new T.Float32BufferAttribute(n, 3))
-      geo.setIndex(keep)
-      geo.computeBoundingSphere()
-    }
-  }
   // Lower the projecting hangar bay over the entrance. The six main
   // roof sections keep their original curvature.
   {
     const parent = base.children.find(o => o.isGroup && o.position.distanceToSquared(ground(1166.75, 495.77)) < 0.001)
     const g = local(parent, 0, 0, 0)
-    const span = parent.scale.x,
-      center = parent.position
     const blend = z => Math.max(0, Math.min(1, (z + 26) / 29))
     const sag = x => 0.108 + 0.00076 * x
     const taper = x => -3.35 - 0.014 * x
     function crown(x, y, z) {
       const t = blend(z)
       return y - Math.max(0, y - 48) * sag(x) * t * t * (3 - 2 * t)
-    }
-    for (const mesh of [...base.children]) {
-      if (!mesh.isMesh || mesh.userData.asset !== '车库') continue
-      const color = mesh.material.color.getHex()
-      if (color === 0x545455)
-        omit(mesh, p => {
-          const x = (center.z - p.z) / span,
-            z = (p.x - center.x) / span
-          return x > 74 && z > -86 && z < -78
-        })
-      if (color === 0x385b96 || color === 0x71706e) {
-        omit(mesh, p => {
-          const x = (center.z - p.z) / span,
-            z = (p.x - center.x) / span
-          return color === 0x385b96
-            ? x > 0
-            : x > 74.9 && x < 89.4 && z > -211 && (z < -208 || z > 8.5) && p.y >= 17.8 * span && p.y < 50.1 * span
-        })
-      }
-      if ([0x3c4f77, 0x636d7c, 0xeaf6ff, 0xdeefff, 0xecf8ff].includes(color)) {
-        aperture(mesh, [
-          [0, center.x - 111.7 * span, 1],
-          [0, center.x - 74 * span, -1],
-          [1, 44.5 * span, 1],
-          [1, 63.8 * span, -1],
-          [2, center.z - 68 * span, -1],
-        ])
-      }
-      if (color === 0x5d84c8) {
-        // Fit the inspection doors closer to the ridge, following the barrel.
-        mesh.material = mat(0x4777de)
-        const { position: p, normal: n } = mesh.geometry.attributes
-        const normal = vec(),
-          k = 0.779
-        for (let i = 0; i < p.count; i++) {
-          const x = (center.z - p.getZ(i)) / span,
-            u = k * x
-          const a = Math.sqrt(8100 - x * x),
-            b = Math.sqrt(8100 - u * u)
-          p.setZ(i, center.z - u * span)
-          p.setY(i, p.getY(i) + span * (0.75 + 0.73 * (b - a)))
-          const dz = 0.73 * x * (1 / a - (k * k) / b)
-          normal.set(n.getX(i), n.getY(i), (n.getZ(i) + n.getY(i) * dz) / k).normalize()
-          n.setXYZ(i, normal.x, normal.y, normal.z)
-        }
-        mesh.geometry.computeBoundingSphere()
-        continue
-      }
-      if (color === 0xb1bcce) omit(mesh, p => p.y > 117.42 * span)
-      if (color === 0xffffff) {
-        if (mesh.geometry.attributes.position.count === 216) {
-          base.remove(mesh)
-          continue
-        }
-        omit(mesh, p => p.x - center.x > -25 * span)
-      }
-      if ([0x24272a, 0xd7c8af, 0xffdb4c, 0xd5d6d6].includes(color)) {
-        base.remove(mesh)
-        continue
-      }
-      if ([0xb1bcce, 0x71706e, 0xd4d7dc].includes(color))
-        omit(mesh, p => p.x - center.x > 10.7 * span && p.y < 25 * span && Math.abs(p.z - center.z) < 66 * span)
-      const { position: p, normal: n } = mesh.geometry.attributes
-      const normal = vec()
-      for (let i = 0; i < p.count; i++) {
-        const x = (center.z - p.getZ(i)) / span,
-          y = p.getY(i) / span,
-          z = (p.getX(i) - center.x) / span
-        if (z <= -26 || y < 47.72) continue
-        const t = blend(z),
-          f = t * t * (3 - 2 * t),
-          s = sag(x)
-        p.setY(i, span * crown(x, y, z))
-        p.setZ(i, p.getZ(i) - span * taper(x) * f)
-        // Inverse transpose of the local height change for the smooth metal.
-        normal.fromBufferAttribute(n, i)
-        normal.y /= 1 - s * f
-        normal.z = (normal.z - normal.y * (y - 48) * 0.00076 * f) / (1 - 0.014 * f)
-        normal.x += ((normal.y * (y - 48) * s + normal.z * taper(x)) * 6 * t * (1 - t)) / 29
-        normal.normalize()
-        n.setXYZ(i, normal.x, normal.y, normal.z)
-      }
-      mesh.geometry.computeBoundingSphere()
     }
     // Release the former floor trim and the two circular lips. The new
     // entrance has a higher sill, thicker inner liner and a tapered arch.
@@ -453,25 +288,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
   {
     const name = '车库 · 回风塔',
       g = mount(975, 422, 0, 1, 1.08, name)
-    const inv = g.matrix.clone().invert()
-    for (const mesh of [...base.children]) {
-      if (!mesh.isMesh || mesh.userData.asset !== name) continue
-      const c = mesh.material.color.getHex()
-      if (c === 0x36393b || c === 0x24272a || c === 0x71706e) {
-        base.remove(mesh)
-        continue
-      }
-      if (c === 0xb1bcce || c === 0x636d7c || c === 0xd4d7dc) {
-        mesh.updateMatrix()
-        const toLocal = inv.clone().multiply(mesh.matrix)
-        omit(mesh, p => {
-          p.applyMatrix4(toLocal)
-          if (c === 0x636d7c) return p.y > 38
-          if (c === 0xd4d7dc) return p.z > 31
-          return p.y > 33 && p.y < 72 && p.z > 12
-        })
-      }
-    }
     const body = local(g, 13.3, 0, 51.9)
     body.scale.y = 1.066
     tube(body, 0x36393b, 0, 17.4, 0, 19.65, 34.8, 1, 40)
@@ -513,11 +329,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
   {
     const name = '车库 · 风道 -61'
     const g = mount(908.87, 436.57, -PI / 2, 1, 0.945, name)
-    for (const mesh of [...base.children]) {
-      if (!mesh.isMesh || mesh.userData.asset !== name) continue
-      const c = mesh.material.color.getHex()
-      if (c === 0x636d7c || c === 0x5d84c8 || c === 0x5892ef || c === 0xb1bcce) base.remove(mesh)
-    }
     box(g, 0xb1bcce, -27.5, 112.3, 0, 22.7, 7.8, 52.3)
     box(g, 0x5892ef, -17.2, 92.9, 0, 4.35, 31.9, 44)
     box(g, 0x385b96, 9.7, 14.4, 0, 55.8, 8, 47.8)
@@ -559,7 +370,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
   {
     const name = '装配厂 · 通风塔'
     const g = mount(713, 601, 0, 1, 0.97, name)
-    const inv = g.matrix.clone().invert()
     for (const old of base.children.filter(o => o.isGroup && o.position.distanceToSquared(g.position) < 0.001)) {
       for (const rim of [...old.children]) {
         if (rim.geometry?.type === 'TorusGeometry' && rim.position.x === -109) old.remove(rim)
@@ -570,53 +380,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
           g.add(rim)
         }
       }
-    }
-    for (const mesh of [...base.children]) {
-      if (!mesh.isMesh || mesh.userData.asset !== name) continue
-      const c = mesh.material.color.getHex()
-      mesh.updateMatrix()
-      const toLocal = inv.clone().multiply(mesh.matrix)
-      if (c === 0x36393b) {
-        base.remove(mesh)
-        continue
-      }
-      if ([0xb1bcce, 0x71706e, 0x636d7c, 0xd4d7dc, 0x24272a].includes(c)) {
-        omit(mesh, p => {
-          p.applyMatrix4(toLocal)
-          return p.x > -146 && p.z < 0 && p.y > 57 && p.y < 80
-        })
-      }
-      const { position: pos, normal } = mesh.geometry.attributes,
-        p = vec(),
-        N = vec()
-      for (let i = 0; i < pos.count; i++) {
-        p.fromBufferAttribute(pos, i).applyMatrix4(toLocal)
-        if (p.z > 0) continue
-        pos.setX(i, pos.getX(i) + 1.85)
-        if (p.x < -176 && p.y <= 94 && (c === 0x545455 || c === 0x24272a || c === 0x71706e)) {
-          pos.setY(i, pos.getY(i) * 0.905)
-          continue
-        }
-        const z = p.z < -80 ? -116 : -41
-        if (Math.abs(p.z - z) > 27.6 || p.x > -133.8) continue
-        const flap = (c === 0x5892ef || c === 0xb1bcce) && p.y >= 42 && p.y <= 82.2 && p.x > -175
-        const width = z === -41 ? 0.805 : 0.832
-        pos.setZ(i, pos.getZ(i) + 4.13 + (width - 1) * (p.z - z))
-        N.fromBufferAttribute(normal, i)
-        N.z /= width
-        if (p.x <= -169.5 || flap) {
-          const dx = Math.min(p.x, -172) + 181
-          pos.setX(i, pos.getX(i) - 0.135 * dx - 0.495 * Math.max(0, p.x + 172))
-          N.x /= p.x < -172 ? 0.865 : 0.505
-          if (flap && p.y < 82) {
-            pos.setY(i, pos.getY(i) + 0.394 * (82 - p.y) * 0.97)
-            N.y /= 0.606
-          }
-        }
-        N.normalize()
-        normal.setXYZ(i, N.x, N.y, N.z)
-      }
-      mesh.geometry.computeBoundingSphere()
     }
     g.translateX(1.85)
     for (const z of [-41, -116]) {
@@ -702,7 +465,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
   // leading edge and the recessed face of the next leaf above the knuckle.
   {
     const g = mount(709.13, 598.47, -0.0046, 1.011, 1.006)
-    const inv = g.matrix.clone().invert()
     for (const old of [...base.children]) {
       if (old.isGroup && old.position.distanceToSquared(g.position) < 0.001) {
         for (const obj of [...old.children]) {
@@ -719,73 +481,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
             else if (y === 24) obj.position.y += 6
           }
         }
-      }
-      if (!old.isMesh || old.userData.asset !== '装配厂') continue
-      const c = old.material.color.getHex()
-      // Some facets of the mirrored cast badge were exported with the
-      // reverse winding. Orient only the open relief faces toward the yard.
-      if ([0x3c4f77, 0xb1bcce, 0xd4d7dc, 0xffffff, 0xfdffff].includes(c)) {
-        const { position: p, normal: n } = old.geometry.attributes
-        const index = old.geometry.index.array,
-          flipped = new Uint8Array(p.count),
-          v = vec()
-        for (let i = 0; i < p.count; i++) {
-          v.fromBufferAttribute(p, i).applyMatrix4(inv)
-          if (Math.abs(v.x) >= 39 || v.y < 73 || v.y > 122 || v.z <= 4) continue
-          const relief = Math.abs(v.x) < 25 && v.y > 88 && v.y < 117 && v.z > 6.8
-          if ((relief || c === 0x3c4f77) && n.getZ(i) < -0.9) {
-            flipped[i] = 1
-            n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i))
-          }
-          v.x = 0.917 * v.x + 5.25
-          v.y -= 1.75
-          v.applyMatrix4(g.matrix)
-          p.setXYZ(i, v.x, v.y, v.z)
-        }
-        for (let j = 0; j < index.length; j += 3)
-          if (flipped[index[j]] && flipped[index[j + 1]] && flipped[index[j + 2]]) {
-            const t = index[j]
-            index[j] = index[j + 1]
-            index[j + 1] = t
-          }
-        old.geometry.computeBoundingSphere()
-      }
-      if (c === 0xf0fbff) old.position.y += 6 * 1.006
-      if (c === 0x71706e) {
-        omit(old, p => {
-          p.applyMatrix4(inv)
-          return p.z > 2 && p.z < 4.2 && p.y > 73
-        })
-      }
-      if (c === 0x636d7c) {
-        // The structural liner must remain inside the standing-seam roof.
-        // Recess both skins together, leaving clearance between the sheets
-        // even where the stiffer supporting shell spans several bays.
-        const positions = old.geometry.attributes.position,
-          p = vec()
-        for (let i = 0; i < positions.count; i++) {
-          p.fromBufferAttribute(positions, i).applyMatrix4(inv)
-          const r = Math.hypot(p.x, p.y - 75)
-          if (p.y <= 75 || r < 64.8 || r > 68.76) continue
-          const inset = 1.36 * Math.min(1, (p.y - 75) / 12)
-          p.x *= 1 - inset / r
-          p.y = 75 + (p.y - 75) * (1 - inset / r)
-          p.applyMatrix4(g.matrix)
-          positions.setXYZ(i, p.x, p.y, p.z)
-        }
-        old.geometry.computeBoundingBox()
-        old.geometry.computeBoundingSphere()
-        omit(old, p => {
-          p.applyMatrix4(inv)
-          const x = Math.abs(p.x)
-          return (x > 71.8 && p.y < 34) || (p.y < 75.6 && x > 66 && p.z < -114 && p.z > -143)
-        })
-      }
-      if (c === 0xb1bcce) {
-        omit(old, p => {
-          p.applyMatrix4(inv)
-          return Math.abs(p.x) < 52 && p.y > 8.6 && p.y < 71.3 && p.z > 2 && p.z < 4
-        })
       }
     }
     // The badge stands proud of its frame. Folded wings and a faceted
@@ -863,41 +558,12 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
   {
     const name = '装配厂 · 地台'
     const g = mount(709.13, 598.47, -0.0046, 1.011, 1.006, name)
-    const inv = g.matrix.clone().invert()
     function moveDrum(p) {
       const rear = p.z < -80
       p.x += rear ? 2.54 : 3.98
       p.z += rear ? 21.67 : 22.8
       p.y = 5.2 + 0.786 * (p.y - 5.2)
       return p
-    }
-    for (const old of [...base.children]) {
-      if (!old.isMesh || old.userData.asset !== name) continue
-      const c = old.material.color.getHex()
-      if ([0x636d7c, 0x36393b, 0xd4d7dc, 0xbe8438, 0xd9a254].includes(c)) {
-        omit(old, p => {
-          p.applyMatrix4(inv)
-          return Math.abs(p.x) < 55 && p.z >= -1 && p.z < 124
-        })
-      }
-      if (![0x71706e, 0x636d7c, 0x36393b, 0x988c76, 0xcebca3].includes(c)) continue
-      if (c === 0x988c76) old.material = mat(0x655f52)
-      if (c === 0xcebca3) old.material = mat(0x84806c)
-      const { position: pos, normal } = old.geometry.attributes,
-        p = vec(),
-        n = vec()
-      for (let i = 0; i < pos.count; i++) {
-        p.fromBufferAttribute(pos, i).applyMatrix4(inv)
-        if (p.x < 64) continue
-        // Move the stacked drums together with their hoops and the plugs.
-        moveDrum(p).applyMatrix4(g.matrix)
-        pos.setXYZ(i, p.x, p.y, p.z)
-        n.fromBufferAttribute(normal, i)
-        n.y /= 0.786
-        n.normalize()
-        normal.setXYZ(i, n.x, n.y, n.z)
-      }
-      old.geometry.computeBoundingSphere()
     }
     box(g, 0x9c9484, 92, 2.53, -49, 22, 5.06, 248)
     for (const [x, z] of [
@@ -1064,8 +730,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
   {
     const name = '精炼厂 · 装卸台',
       g = mount(717, 273, PI / 2)
-    const inv = g.matrix.clone().invert()
-    const high = new Map()
     for (const old of [...base.children]) {
       if (old.isGroup && old.position.distanceToSquared(g.position) < 0.001) {
         for (const obj of [...old.children]) {
@@ -1074,45 +738,6 @@ import { PI, ball, base, beam, box, ground, mat, part, tube, vec } from '../../e
           if ([0x887d72, 0xdbcdb7, 0x998473, 0x4e4038].includes(c)) old.remove(obj)
         }
       }
-      if (!old.isMesh || old.userData.asset !== name) continue
-      const c = old.material.color.getHex()
-      if ([0xb8b4ad, 0xb59076, 0xd4d7dc].includes(c)) base.remove(old)
-      if (c === 0xb1bcce)
-        omit(old, p => {
-          p.applyMatrix4(inv)
-          return Math.abs(p.x) < 47.6 && (p.z < 9 || p.z > 49)
-        })
-      if ([0xf77e32, 0xaf5523, 0xf9ae58, 0xfc9532].includes(c)) {
-        const pos = old.geometry.attributes.position,
-          p = vec()
-        for (let i = 0; i < pos.count; i++) {
-          p.fromBufferAttribute(pos, i).applyMatrix4(inv)
-          if (p.y < 33 || p.z > 6 || Math.abs(p.x) > 44) continue
-          const k = Math.floor(p.x / 5) + 100 * Math.floor(p.z / 5)
-          if ((high.get(k)?.y || 0) < p.y) high.set(k, p.clone())
-        }
-      }
-    }
-    // Fragment sizes and directions are local to the fill. The highest
-    // points of the mesh anchor individual exposed facets.
-    let n = 491
-    const rng = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
-    const ore = [0xea8a3c, 0xcc6c34, 0x843d21, 0xf6b464, 0x623622]
-    const chunk = new T.IcosahedronGeometry(1, 0)
-    for (const p of high.values()) {
-      const size = 1.36 + rng() * 1.28
-      const stone = part(
-        g,
-        chunk,
-        ore[Math.floor(rng() * ore.length)],
-        p.x,
-        p.y - 0.55,
-        p.z,
-        size * 1.14,
-        size * 0.76,
-        size * 0.91,
-      )
-      stone.rotation.set(rng() * PI, rng() * PI, rng() * PI)
     }
     box(g, 0xbd9668, 0, 34, 8.52, 94, 1.35, 2.1)
     box(g, darkSteel, 0, 31.72, 10, 94, 1.7, 1.32)

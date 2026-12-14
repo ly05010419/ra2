@@ -18,7 +18,7 @@ const TRACED_EVENTS = [
  * Middle drags pan, right buttons order (a right drag orbits), Alt + left
  * orbits in the model view and pans in the coast view, left selects.
  */
-function gestureMode(button, altKey, modelView) {
+export function gestureMode(button, altKey, modelView) {
   if (button === 1) return 'pan'
   if (button === 2) return 'order'
   if (altKey) return modelView ? 'rotate' : 'pan'

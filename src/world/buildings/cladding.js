@@ -25,26 +25,6 @@ import { PI, base, box, ground, mat, part, tube, vec } from '../../engine/kit.js
     m.quaternion.setFromUnitVectors(vec(0, 1, 0), line.normalize())
     return m
   }
-  function old(asset) {
-    return base.children.filter(m => m.isMesh && m.userData.asset === asset)
-  }
-  function omit(mesh, predicate) {
-    const geo = mesh.geometry,
-      p = geo.attributes.position,
-      indices = geo.index.array
-    const keep = [],
-      skip = new Uint8Array(p.count),
-      v = vec()
-    for (let i = 0; i < p.count; i++) skip[i] = predicate(v.fromBufferAttribute(p, i), i)
-    for (let i = 0; i < indices.length; i += 3) {
-      const a = indices[i],
-        b = indices[i + 1],
-        c = indices[i + 2]
-      if (!skip[a] || !skip[b] || !skip[c]) keep.push(a, b, c)
-    }
-    if (!keep.length) base.remove(mesh)
-    else if (keep.length < indices.length) geo.setIndex(keep)
-  }
   // A coved bend joins the rear tower to its inlet. Close both cheeks
   // all the way down to the mounting plate.
   {
@@ -56,19 +36,6 @@ import { PI, base, box, ground, mat, part, tube, vec } from '../../engine/kit.js
     g.userData.asset = name
     base.add(g)
     g.updateMatrix()
-    // Retain the bevels on the original lid. At the shared joint the
-    // lower face of the lid and the top of the old side rails face opposite ways.
-    for (const m of old(name)) {
-      const c = m.material.color.getHex()
-      if (c === 0x5892ef || c === 0x636d7c || c === 0x5d84c8) {
-        base.remove(m)
-        continue
-      }
-      // The old inspection boss was proud of the new skin by four units.
-      // It is a disconnected solid, separate from the tall supports.
-      if (c === 0x3c4f77) omit(m, p => p.z > -274 && p.y < 30)
-      if (c === 0xb1bcce) omit(m, (p, i) => p.y < 108.99 || (p.y < 109.01 && m.geometry.attributes.normal.getY(i) > 0))
-    }
     function shell(points, width) {
       const profile = new T.Shape(points)
       return new T.ExtrudeGeometry(profile, { depth: width, bevelEnabled: false })
@@ -296,7 +263,6 @@ import { PI, base, box, ground, mat, part, tube, vec } from '../../engine/kit.js
   // A folded ridge cover bridges the vent trays. Each tray has real slots
   // between sloped blades and an upstand at both ends.
   {
-    for (const m of old('车库')) if (m.material.color.getHex() === 0xd4d7dc) omit(m, p => p.y > 117.5 * garage.scale.y)
     for (const m of [...carrier.children]) {
       const p = m.position
       if (m.isMesh && p.x > 8 && p.y > 118.37) carrier.remove(m)
@@ -327,11 +293,6 @@ import { PI, base, box, ground, mat, part, tube, vec } from '../../engine/kit.js
   // Curved brace on each exterior pier. The rib follows a quarter
   // ellipse into the concrete footing, with a folded skin around it.
   {
-    for (const m of old('车库')) {
-      const c = m.material.color.getHex()
-      if (c === 0xfdffff) base.remove(m)
-      if (c === 0x545455) omit(m, p => p.x - garage.position.x > -16.48 * garage.scale.x)
-    }
     for (const m of [...garage.children])
       if (m.isMesh) {
         const c = m.material.color.getHex()
@@ -434,15 +395,6 @@ import { PI, base, box, ground, mat, part, tube, vec } from '../../engine/kit.js
   // Pressed drums sit on the side slab, with crimped rims, inset lids
   // and a filling bung. Leave room between the pipe hangers and barrels.
   {
-    const scale = garage.scale.x
-    for (const m of old('车库')) {
-      const c = m.material.color.getHex()
-      if (c === 0x988c76 || c === 0xcebca3) base.remove(m)
-      if (c === 0x636d7c) omit(m, p => p.y < 26 * scale && p.z - garage.position.z > 90 * scale)
-      if (c === 0x71706e)
-        omit(m, p => p.z - garage.position.z > 91.5 * scale && p.y > 24.9 * scale && p.y < 25.5 * scale)
-      if (c === 0x36393b) omit(m, p => p.z - garage.position.z > 94 * scale && p.y < 26.2 * scale)
-    }
     box(garage, 0x46484c, -85.35, 11.02, -112.86, 5.12, 14.07, 186.1)
     const profile = [
       [6.37, 0],
@@ -484,7 +436,6 @@ import { PI, base, box, ground, mat, part, tube, vec } from '../../engine/kit.js
   // Heat lines leave the wall at the first service bay. The paired
   // clamps sit over the panel joints, clear of the drum lids.
   {
-    for (const m of old('车库')) if (m.material.color.getHex() === 0xfeeaa1) base.remove(m)
     for (const m of [...garage.children])
       if (m.isMesh) {
         const c = m.material.color.getHex(),

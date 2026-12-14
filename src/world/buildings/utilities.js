@@ -1,5 +1,5 @@
 // Power, ventilation and lifting equipment. The fittings stay in the
-// local frames of the Blender assemblies and share their lighting,
+// local frames of the assemblies and share their lighting,
 // shadows and transforms when the view rotates.
 import * as T from 'three'
 import { PI, base, beam, box, ground, part, tube, vec } from '../../engine/kit.js'
@@ -34,31 +34,9 @@ import { PI, base, beam, box, ground, part, tube, vec } from '../../engine/kit.j
     )
     return part(g, geo, c, 0, 0, 0)
   }
-  function oldParts(name) {
-    return base.children.filter(m => m.isMesh && m.userData.asset === name)
-  }
   function assembly(u, v) {
     const foot = ground(u, v)
     return base.children.filter(g => g.isGroup && g.position.distanceToSquared(foot) < 0.001)
-  }
-  // The Blender export combines disconnected solids sharing one finish.
-  // Retain the faces and original normals of the solids that stay in use.
-  function removeParts(mesh, exclude) {
-    const geo = mesh.geometry,
-      p = geo.attributes.position,
-      ix = geo.index.array
-    const keep = [],
-      skip = new Uint8Array(p.count),
-      v = vec()
-    for (let i = 0; i < p.count; i++) skip[i] = exclude(v.fromBufferAttribute(p, i))
-    for (let i = 0; i < ix.length; i += 3) {
-      const a = ix[i],
-        b = ix[i + 1],
-        c = ix[i + 2]
-      if (!skip[a] || !skip[b] || !skip[c]) keep.push(a, b, c)
-    }
-    if (!keep.length) base.remove(mesh)
-    else if (keep.length < ix.length) geo.setIndex(keep)
   }
   // A spun cowl and a rolled stainless edge surround a deep open throat.
   // A coarse safety grille is recessed below the lip.
@@ -369,7 +347,6 @@ import { PI, base, beam, box, ground, part, tube, vec } from '../../engine/kit.j
   }
   // The two power stations have separate castings. Keep the existing
   // column frames and replace the old closure discs, lining and base.
-  const castings = new Set([0x5d5750, 0xb27227, 0xffae53, 0xa2683f, 0x395e9a, 0x17191b])
   for (const [name, u, v] of [
     ['能源站 A', 504.42, 742.39],
     ['能源站 B', 793.07, 918.82],
@@ -377,27 +354,6 @@ import { PI, base, beam, box, ground, part, tube, vec } from '../../engine/kit.j
     const [g] = assembly(u, v)
     const first = name === '能源站 A'
     g.updateMatrix()
-    const inv = g.matrix.clone().invert()
-    for (const mesh of oldParts(name)) {
-      const c = mesh.material.color.getHex()
-      if (c === 0x727985) removeParts(mesh, p => p.y > 87)
-      if (c === 0x404650) removeParts(mesh, p => p.y > 97)
-      if (c === 0x775439)
-        removeParts(mesh, p => {
-          p.applyMatrix4(inv)
-          return p.y > 92 && p.z > -37 && p.z < -33
-        })
-      if (c === 0x494847)
-        removeParts(mesh, p => {
-          const h = p.y / g.scale.y
-          return h < 8.6 || (h > 77 && h < 79) || (h > 90.12 && h < 91.8)
-        })
-      if (castings.has(c)) {
-        base.remove(mesh)
-        continue
-      }
-      if (c === 0x3c5581 || c === 0xb2b7be) removeParts(mesh, p => p.y > 125)
-    }
     for (const obj of [...g.children]) {
       if (!obj.isMesh) continue
       const p = obj.position
@@ -730,22 +686,6 @@ import { PI, base, beam, box, ground, part, tube, vec } from '../../engine/kit.j
     const name = '装配厂 · 通风塔'
     const g = base.children.find(o => !o.isMesh && o.userData.asset === name)
     g.updateMatrix()
-    const inv = g.matrix.clone().invert()
-    // The service landing is part of the fan export. Its stairs run
-    // towards the crane, perpendicular to the earlier flight.
-    for (const mesh of oldParts(name)) {
-      mesh.updateMatrix()
-      const toLocal = inv.clone().multiply(mesh.matrix)
-      const c = mesh.material.color.getHex()
-      if (c === 0x5892ef || c === 0xffffff || c === 0x545455 || c === 0x24272a) {
-        base.remove(mesh)
-        continue
-      }
-      removeParts(mesh, p => {
-        p.applyMatrix4(toLocal)
-        return p.z > 0 || (c === 0xb1bcce && p.x < -153 && p.y > 57) || (c === 0x71706e && p.y > 82 && p.y < 85)
-      })
-    }
     for (const unit of [...g.children]) {
       if (unit.isGroup && unit.position.x > -140) blower(unit, unit.position.z > -80)
       if (unit.isMesh && (unit.position.x === -156 || unit.position.x === -186)) g.remove(unit)
@@ -922,44 +862,11 @@ import { PI, base, beam, box, ground, part, tube, vec } from '../../engine/kit.j
     }
   }
   {
-    const name = '起重机'
     const [g, trim] = assembly(579.11, 597.99)
     const pitch = -0.1117,
       span = 71.12
     const hook = vec(pivotX + span * Math.cos(pitch) + sheaveRadius - grabX, 5.96, 0)
     g.updateMatrix()
-    const inv = g.matrix.clone().invert()
-    for (const mesh of oldParts(name)) {
-      mesh.updateMatrix()
-      const toLocal = inv.clone().multiply(mesh.matrix)
-      const c = mesh.material.color.getHex()
-      if (c === 0xa3acb8) base.remove(mesh)
-      if (c === 0xca8331)
-        removeParts(mesh, p => {
-          p.applyMatrix4(toLocal)
-          return p.y > 82 && p.x > 17
-        })
-      if (c === 0x727985 || c === 0xb27227)
-        removeParts(mesh, p => {
-          p.applyMatrix4(toLocal)
-          return p.y > 84 && p.y < 104
-        })
-      if (c === 0x232526) removeParts(mesh, p => p.applyMatrix4(toLocal).x > 70)
-      // Keep the original three-jaw grab and translate all pieces together.
-      if (c === 0xca8331 || c === 0xb27227 || c === 0x775439) {
-        const shift = hook.clone().applyMatrix3(new T.Matrix3().setFromMatrix4(toLocal.clone().invert()))
-        const attr = mesh.geometry.attributes.position,
-          p = vec()
-        for (let i = 0; i < attr.count; i++) {
-          p.fromBufferAttribute(attr, i).applyMatrix4(toLocal)
-          if (p.x > 70 && p.y < 60) {
-            p.fromBufferAttribute(attr, i).add(shift)
-            attr.setXYZ(i, p.x, p.y, p.z)
-          }
-        }
-        mesh.geometry.computeBoundingSphere()
-      }
-    }
     for (const child of [...g.children]) {
       const p = child.position
       if (p.y >= 85 && p.y < 106) g.remove(child)

@@ -5,10 +5,8 @@ import { time } from '../render/uniforms.js'
 import { bakeUnitShadows } from '../render/unit-shadows.js'
 import { drawWorld } from '../render/draw.js'
 import { inputTrace } from '../debug/input-trace.js'
-const MAX_STEP_SECONDS = 0.08
+import { frameStep } from './timing.js'
 const CLEAR_COLOR = 0x090c10
-
-const frameStep = intervalMs => Math.min(MAX_STEP_SECONDS, Math.max(0, intervalMs) / 1000)
 
 export function createLoop({ renderer, camera, rig, tactics, hud, benchmark, casters, session, quality }) {
   let last = performance.now()
