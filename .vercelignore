@@ -1,0 +1,10 @@
+._*
+**/._*
+.DS_Store
+node_modules
+dist
+coverage
+tests
+tools
+.env*
+.vercel
