@@ -9,7 +9,8 @@
     "visual:compare": "node tools/visual/compare.mjs",
     "perf": "node tools/perf/benchmark.mjs",
     "visual:baseline": "node tools/visual/capture.mjs --out tests/visual/baseline",
-    "visual:check": "node tools/visual/capture.mjs && node tools/visual/compare.mjs"
+    "visual:check": "node tools/visual/capture.mjs && node tools/visual/compare.mjs",
+    "shaders:check": "node tools/visual/shaders.mjs --mode check"
   },
   "devDependencies": {
     "pixelmatch": "^8.0.0",

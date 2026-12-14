@@ -20,13 +20,14 @@ export function parseArgs(argv, defaults) {
   return args
 }
 
-export async function openGame(url, { viewport = { width: 2048, height: 1152 } } = {}) {
+export async function openGame(url, { viewport = { width: 2048, height: 1152 }, beforeLoad } = {}) {
   const browser = await chromium.launch({
     channel: 'chrome',
     headless: true,
     args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
   })
   const page = await browser.newPage({ viewport })
+  if (beforeLoad) await page.addInitScript(beforeLoad)
   const errors = []
   page.on('pageerror', error => errors.push(error.stack || String(error)))
   page.on('console', message => {
