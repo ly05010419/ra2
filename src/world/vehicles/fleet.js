@@ -1,18 +1,18 @@
-// The imported groups contain world-space vertices grouped by finish. Recover
-// their Blender local frames so trim follows each body in all viewing angles.
+// Parked fleet: three tracked tanks, two vans and two carriers. The chassis
+// comes from chassis.js; the upper works and trim are assembled here.
 import * as T from 'three'
-import { PI, base, box, ground, group, part, tube, vec } from '../../engine/kit.js'
+import { PI, box, group, part, tube, vec } from '../../engine/kit.js'
 import { proceduralVehicle } from './chassis.js'
 ;(() => {
+  // Parking pose of each vehicle: position, yaw, then length / height / width scales.
   const poses = [
-    // original centre, yaw, horizontal / vertical scales, then new parking pose
-    [911.56, 841.43, -0.0318, 0.9911, 0.9381, 911, 831, -0.026, 1.076, 0.977, 1.04],
-    [1148.43, 724.56, -0.0197, 0.9856, 0.9731, 1144, 714, 0.106, 1.155, 0.973, 1.05],
-    [1378.36, 605.14, -0.0448, 0.9802, 0.9609, 1380, 594.5, 0.05, 1.118, 0.985, 1.068],
-    [972.5, 746.47, -0.0028, 0.9989, 0.9967, 977, 746, 0.071, 1.09, 0.995, 1.053],
-    [1208.56, 623.75, -0.059, 1.0002, 1.018, 1208.5, 628, -0.124, 1.064, 1.023, 1.06],
-    [774.93, 177.45, PI / 2 - 0.005, 0.9679, 0.9796, 784.5, 174.5, PI / 2 - 0.018, 1.036, 0.947, 0.976],
-    [835.63, 211.76, PI / 2 - 0.0053, 0.9781, 1.0004, 845, 207, PI / 2 - 0.018, 1.076, 0.969, 0.987],
+    [911, 831, -0.026, 1.076, 0.977, 1.04],
+    [1144, 714, 0.106, 1.155, 0.973, 1.05],
+    [1380, 594.5, 0.05, 1.118, 0.985, 1.068],
+    [977, 746, 0.071, 1.09, 0.995, 1.053],
+    [1208.5, 628, -0.124, 1.064, 1.023, 1.06],
+    [784.5, 174.5, PI / 2 - 0.018, 1.036, 0.947, 0.976],
+    [845, 207, PI / 2 - 0.018, 1.076, 0.969, 0.987],
   ]
   const trim = 0x474a4e,
     shadow = 0x292d34,
@@ -21,39 +21,6 @@ import { proceduralVehicle } from './chassis.js'
     enamel = 0x38558a,
     glass = 0x28394a,
     bronze = 0x8e6945
-  // Balance the cool enamel and alloy against the warm backlight. Keep the
-  // cargo ribs matte so the raised edges and steel rails catch the highlights.
-  const finishes = {
-    0x98a0ab: 0xadb4bf,
-    0x8c99a6: 0xa4acb5,
-    0xa6aab1: 0xbfc4c7,
-    0x6a717c: 0x929aa1,
-    0x384f78: 0x3f6396,
-    0x8694a7: 0x788ba8,
-    0x242f48: 0x304460,
-    0x808895: 0x9099a3,
-    0x435f90: 0x395684,
-    0xe1e6e9: 0xafb6bd,
-    0x484e5a: 0x616d7a,
-    0xb7c1ce: 0xa1abba,
-    0xc7cdd5: 0xb0bcc6,
-    0x999c9f: 0xbfc6d0,
-    0x525150: 0x596068,
-    0x1c1f22: 0x333333,
-    0x565554: 0x655e54,
-    0x4c535e: 0x766f64,
-    0x476498: 0x546993,
-    0x436fb6: 0x5774a9,
-    0xcd9d65: 0xaf8758,
-    0x9b7144: 0x885e38,
-    0xc5995c: 0xa97948,
-    0xd3a668: 0xaa7941,
-    0x978f84: 0x937759,
-    0x8c6343: 0x805a36,
-    0x878f9d: 0xb6b8ba,
-    0xca462e: 0xed4638,
-  }
-  const assets = base.children.filter(m => m.isMesh && /^车辆 [1-7]$/.test(m.userData.asset || m.name))
   // Fold sheet metal around tapered, bevelled corner loops. One shared mesh
   // per panel keeps the three matching bodies in the same instance batch.
   function pressing(x0, x1, z, y, topX0, topX1, topZ, topY) {
@@ -229,16 +196,11 @@ import { proceduralVehicle } from './chassis.js'
     for (const z of [-12, 12]) box(g, edge, -15, 55.55, z, 14.7, 0.93, 2.7)
     for (let j = -3; j <= 3; j++) box(g, trim, -15, 55.47, j * 2.7, 10.4, 0.81, 1.33)
   }
-  const shared = new Map()
-  poses.forEach(([u, v, a, sz, sy, x, y, yaw, l, h, w], i) => {
-    const name = '车辆 ' + (i + 1),
-      parts = assets.filter(m => (m.userData.asset || m.name) === name)
+  poses.forEach(([x, y, yaw, l, h, w], i) => {
+    const name = '车辆 ' + (i + 1)
     const g = group(x, y, yaw)
     g.name = name
     g.scale.set(l, h, w)
-    const local = new T.Matrix4()
-      .compose(ground(u, v), new T.Quaternion().setFromAxisAngle(vec(0, 1, 0), a), vec(sz, sy, sz))
-      .invert()
     const upper = new T.Group()
     if (i < 3) upper.position.set(3.1, -2.14, 0)
     else {
@@ -247,64 +209,7 @@ import { proceduralVehicle } from './chassis.js'
       upper.position.set(-8, 1.6, -1.05).sub(vec(-9 * 0.93, 0, 0).applyQuaternion(upper.quaternion))
     }
     upper.updateMatrix()
-    const normalMatrix = new T.Matrix3().getNormalMatrix(upper.matrix)
-    let tyreBottom = proceduralVehicle(g, upper, i)
-    for (const m of parts) {
-      // Matching castings have the same topology once the source placement is
-      // removed. Keep the two turned roof variants independent.
-      const code = m.material.color.getHex()
-      const family = i < 3 ? 'low' : i < 5 ? name : 'cargo'
-      const key = family + '-' + code
-      const first = shared.get(key)
-      if (first) {
-        m.geometry = first.geometry
-        m.material = first.material
-        tyreBottom = Math.min(tyreBottom, m.geometry.boundingBox.min.y)
-        g.add(m)
-        continue
-      }
-      shared.set(key, m)
-      const geo = m.geometry
-      geo.applyMatrix4(local)
-      const p = geo.attributes.position,
-        n = geo.attributes.normal,
-        q = vec(0, 0, 0)
-      for (let j = 0; j < p.count; j++) {
-        const x = p.getX(j),
-          y = p.getY(j),
-          z = p.getZ(j)
-        if (i < 3) {
-          // Fold the blunt ends under the oblique nose sheet.
-          if (code === 0x98a0ab && x > 30) p.setX(j, x - 14)
-          if (code === 0x3c414a && x > 30 && y > 12) p.setY(j, y - 5.8)
-          if (code === 0xa6aab1 && x > 20 && Math.abs(z) < 15.2 && y < 28) p.setY(j, y - 5.9)
-          if (y > 27.3 && code !== 0x384f78) {
-            const insideShell = code === 0x8694a7
-            p.setX(j, (insideShell ? (x + 4) * 0.79 - 4 : x) + upper.position.x)
-            if (insideShell) p.setZ(j, z * 0.78)
-            p.setY(j, (code === 0x444342 && y > 37 ? 37 + (y - 37) * 0.53 : y) + upper.position.y)
-          }
-        } else if (i < 5) {
-          if (code === 0xb7c1ce && x > 30) p.setX(j, x - 10)
-          if (code === 0x808895 && Math.abs(z) < 16.3 && x > 24 && y < 34) p.setY(j, y - Math.max(0, x - 25) * 0.37)
-          if (code === 0x484e5a && x > 30 && y > 12) p.setY(j, y - 3.1)
-          // The blue-grey base ring reaches 39. The separate light metal
-          // straps have a lower lip at 36.5, which turns with the housing.
-          if (y < 36.25 || (y < 39.05 && code === 0x484e5a)) continue
-          q.fromBufferAttribute(p, j).applyMatrix4(upper.matrix)
-          p.setXYZ(j, q.x, q.y, q.z)
-          q.fromBufferAttribute(n, j).applyNormalMatrix(normalMatrix)
-          n.setXYZ(j, q.x, q.y, q.z)
-        } else if (code === 0x565554 && y < 3) p.setY(j, y + 4.1)
-        else if (code === 0xd2d8e0 && y > 50) p.setY(j, y - 0.86)
-      }
-      if (finishes[code]) m.material.color.setHex(finishes[code])
-      if ([0x98a0ab, 0x3c414a, 0x808895, 0x484e5a].includes(code)) geo.computeVertexNormals()
-      geo.computeBoundingBox()
-      tyreBottom = Math.min(tyreBottom, geo.boundingBox.min.y)
-      geo.computeBoundingSphere()
-      g.add(m)
-    }
+    const tyreBottom = proceduralVehicle(g, upper, i)
     if (i < 3) {
       g.add(upper)
       accent(g, upper)

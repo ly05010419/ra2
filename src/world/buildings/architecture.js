@@ -1,7 +1,7 @@
-// Architectural fittings in world units. The Blender meshes enter the same
-// instance batches as these parts, so all of them cast shadows in both views.
+// Architectural fittings in world units. They join the same instance batches
+// as the building shells, so all of them cast shadows in both views.
 import * as T from 'three'
-import { H, PI, W, ball, base, beam, box, ground, group, part, tube, vec } from '../../engine/kit.js'
+import { PI, ball, base, beam, box, ground, group, part, tube, vec } from '../../engine/kit.js'
 {
   const steelwork = 0x6a7280,
     gunmetal = 0x313640,
@@ -11,65 +11,6 @@ import { H, PI, W, ball, base, beam, box, ground, group, part, tube, vec } from 
     cobalt = 0x283b61,
     brass = 0xb4813f
   const sides = [-1, 1]
-  const registration = {
-    '车库 · 风道 -61': [-30, 2, 0.945],
-    '车库 · 风道 61': [-30, 2, 0.945],
-    '车库 · 回风塔': [0, 0, 1.08],
-    '装配厂 · 通风塔': [3, 4, 0.97],
-    起重机: [2, 5, 1.035],
-  }
-  const pigments = {
-    0xffcb4c: 0xbe8438,
-    0xffec79: 0xd9a254,
-    0xffc25f: 0xf9ae58,
-    0xfd9946: 0xf77e32,
-    0xf5954a: 0xfc9532,
-    0xc67e44: 0xaf5523,
-  }
-
-  // The Blender export boosts these alloys into the range reserved for
-  // luminous glass. Restore the paint on the tracks, rails and unloading bay.
-  for (const mesh of [...base.children]) {
-    const asset = mesh.userData.asset
-    // These two original low-detail shells include duplicate stacks and chutes.
-    // Keep the separately exported Blender exhaust towers and unloading dock.
-    if (asset === '精炼厂' || asset === '营房') {
-      base.remove(mesh)
-      continue
-    }
-    if (!asset || !/^(装配厂|车库|精炼厂|起重机)/.test(asset)) continue
-    if (registration[asset]) {
-      const [u, v, height] = registration[asset]
-      mesh.position.add(ground(W / 2 + u, H / 2 + v))
-      mesh.scale.y = height
-    }
-    if (asset.startsWith('精炼厂 · 排气塔') || asset.startsWith('精炼厂 · 顶冠')) mesh.scale.y = 0.976
-    const color = mesh.material.color.getHex()
-    if (asset.startsWith('精炼厂 · 顶冠')) {
-      const pivot = mesh.geometry.boundingSphere.center,
-        k = color === 0x212425 ? 1.12 : 0.96
-      mesh.scale.x = mesh.scale.z = k
-      mesh.position.set(pivot.x * (1 - k), 0, pivot.z * (1 - k))
-    }
-    if (asset === '精炼厂 · 装卸台' && (color === 0x3c4f77 || color === 0x5d84c8)) {
-      base.remove(mesh) // Replaced by the curved drive covers below.
-      continue
-    }
-    const pigment = pigments[color]
-    if (pigment) mesh.material.color.setHex(pigment)
-    // Several dissimilar Blender paints clip to the same white during export.
-    // Select the inclined garage deck by height, leaving its raised roof alone.
-    if (asset === '车库' && color === 0xffffff && mesh.geometry.boundingSphere.center.y < 23)
-      mesh.material.color.setHex(0xd5d6d6)
-    if (asset === '精炼厂 · 装卸台') {
-      if (color === 0xc6bcae) mesh.material.color.setHex(0xb59076)
-      if (color === 0xfdffff) mesh.material.color.setHex(0xb8b4ad)
-      // The dock faces world +X. Bring the loose ore to the lip of the bin
-      // without moving its frame, pipes, treads or the registered dock anchor.
-      if ([0xffc25f, 0xfd9946, 0xf5954a, 0xc67e44].includes(color)) mesh.geometry.translate(11, -1.7, 0)
-    }
-  }
-
   function ring(g, paint, x, y, z, r, thickness) {
     const geo = section('ring' + r + '/' + thickness, () => new T.TorusGeometry(r, thickness, 6, 40))
     return part(g, geo, paint, x, y, z).rotateX(PI / 2)

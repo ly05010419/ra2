@@ -1,15 +1,8 @@
 // Formed ridge caps and enamel channels. Dimensions are local to the
 // assembly building, before the final anchor and yaw correction.
 import * as T from 'three'
-import { PI, base, box, group, part, tube } from '../../engine/kit.js'
+import { PI, box, group, part, tube } from '../../engine/kit.js'
 {
-  for (const mesh of [...base.children]) {
-    if (mesh.userData.asset !== '装配厂') continue
-    const p = mesh.geometry.attributes.position
-    // Only the two isolated white ridge covers lie entirely above the arch.
-    mesh.geometry.computeBoundingBox()
-    if (mesh.geometry.boundingBox.min.y > 148 && mesh.material.color.getHex() === 0xffffff) base.remove(mesh)
-  }
   const hall = group(709.13, 598.47, -0.0046)
   hall.scale.set(1.011, 1.006, 1.011)
   for (const [a, b] of [

@@ -7,6 +7,7 @@
 //   node tools/e2e/interaction.mjs --out tests/e2e/current --expected tests/e2e/baseline/state.json
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { DEFAULT_URL, openGame, parseArgs } from '../browser.mjs'
 
@@ -126,7 +127,9 @@ async function main() {
   if (failed) process.exitCode = 1
 }
 
-main().catch(error => {
-  console.error(error.message)
-  process.exitCode = 1
-})
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => {
+    console.error(error.message)
+    process.exitCode = 1
+  })
+}

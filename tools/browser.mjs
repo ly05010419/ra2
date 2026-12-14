@@ -44,7 +44,7 @@ export async function openGame(url, { viewport = { width: 2048, height: 1152 }, 
     )
   } catch (error) {
     await browser.close()
-    throw new Error(`Game did not become ready at ${url}: ${error.message}\n${errors.join('\n')}`)
+    throw new Error(`Game did not become ready at ${url}: ${error.message}\n${errors.join('\n')}`, { cause: error })
   }
   const ready = await page.evaluate(() => window.tidalReady === true)
   if (!ready) {
