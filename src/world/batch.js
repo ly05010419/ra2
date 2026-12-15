@@ -70,7 +70,7 @@ export function batch() {
       return (
         (id >= 41 && id <= 50) ||
         (id >= 52 && id <= 58) ||
-        (id >= 65 && id <= 67) ||
+        (id >= 60 && id <= 72) ||
         id === 78 ||
         id === 79 ||
         (id >= 83 && id <= 87)

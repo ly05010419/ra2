@@ -48,6 +48,44 @@
       white-space: nowrap;
       box-shadow: 0 6px 24px #0004;
     }
+    #factions {
+      top: 14px;
+      right: 14px;
+      left: auto;
+      bottom: auto;
+      transform: none;
+      padding: 3px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #factions a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #eef2f5;
+      padding: 7px 12px;
+      border-radius: 7px;
+    }
+    #factions svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    #factions a:hover {
+      background: #ffffff21;
+    }
+    #factions a[aria-current] {
+      background: #325782;
+    }
+    #factions #soviet[aria-current] {
+      background: #a63329;
+    }
+    #soviet svg {
+      color: #f5c46b;
+    }
+    #allies svg {
+      color: #c4e3ff;
+    }
     nav.hidden:not(:hover):not(:focus-within) {
       opacity: 0;
     }
@@ -159,7 +197,7 @@
     }
     #performance {
       position: fixed;
-      top: 14px;
+      top: 62px;
       right: 14px;
       max-width: calc(100vw - 28px);
       width: 240px;
@@ -204,10 +242,12 @@
     }
     @media (max-width: 680px) {
       #performance {
-        top: 48px;
         right: 8px;
         width: 210px;
         padding: 7px 8px;
+      }
+      #controls {
+        max-width: calc(100vw - 202px);
       }
     }
     @media (max-width: 500px) {
@@ -244,7 +284,7 @@
       <dd id="performance-resolution">—</dd>
     </dl>
   </section>
-  <nav class="hidden">
+  <nav id="toolbar" class="hidden">
     <button id="coast" title="Alt＋左键平移，V 切换镜头控制">平移</button
     ><button id="orbit" class="active" title="右键拖动旋转，滚轮缩放">透视旋转</button
     ><button id="turnL" title="向左旋转 45°（Q）" aria-label="向左旋转 45 度">↶</button
@@ -253,5 +293,15 @@
     ><button id="inputLog">输入日志</button><button id="performanceToggle" title="显示或隐藏性能面板（P）">性能</button
     ><button id="qualityToggle" title="切换固定 2560 × 1440 实时渲染和带超采样的原画质">2K 实时</button>
   </nav>
-  <script type="module" src="/src/main.js"></script>
+  <nav id="factions" aria-label="切换阵营">
+    <a id="allies" href="./"
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6l8 3 3-4 3 4 8-3-2 5-6 2-3 6-3-6-6-2z" /></svg>盟军</a
+    >
+    <a id="soviet" href="?faction=soviet"
+      ><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1l3 7 8 .8-6 5.2 1.8 8-6.8-4-6.8 4L7 14 1 8.8 9 8z" /></svg
+      >苏军</a
+    >
+  </nav>
+  <script type="module" src="/src/entry.js"></script>
 </html>

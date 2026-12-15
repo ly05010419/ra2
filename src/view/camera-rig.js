@@ -35,7 +35,16 @@ export const zoomStep = (zoom, deltaY) =>
   T.MathUtils.clamp(zoom * Math.exp(-deltaY * ZOOM_PER_WHEEL_UNIT), MIN_ZOOM, MAX_ZOOM)
 
 export function createCameraRig(camera, onChange) {
-  const state = { model: true, angle: HOME_ANGLE, pitch: homePitch, zoom: 1, focus: homeFocus.clone(), scale: 1 }
+  const homeFov = camera.fov
+  const state = {
+    model: true,
+    fov: homeFov,
+    angle: HOME_ANGLE,
+    pitch: homePitch,
+    zoom: 1,
+    focus: homeFocus.clone(),
+    scale: 1,
+  }
   const groundPlane = new T.Plane(vec(0, 1, 0), 0),
     ray = new T.Raycaster()
 
@@ -47,6 +56,8 @@ export function createCameraRig(camera, onChange) {
   function update() {
     state.scale = Math.min(innerWidth / W, innerHeight / H)
     state.focus.clampLength(0, MAX_FOCUS_DISTANCE)
+    // Keep the far side of the island inside the frustum on long-lens views.
+    camera.fov = Math.max(state.fov, 11 / state.zoom)
     const lowest = minimumPitch(camera.fov, state.focus.length(), state.zoom)
     state.pitch = T.MathUtils.clamp(state.pitch, lowest, MAX_PITCH)
     placeCamera(camera, state.focus, state.angle, state.pitch, state.zoom)
@@ -59,6 +70,7 @@ export function createCameraRig(camera, onChange) {
     return ray.ray.intersectPlane(groundPlane, new T.Vector3())
   }
   function reset() {
+    state.fov = homeFov
     state.angle = HOME_ANGLE
     state.pitch = homePitch
     state.zoom = 1
@@ -106,7 +118,7 @@ export function createCameraRig(camera, onChange) {
   }
   // The fixed reference framing used by regression captures.
   function frameReference(offset) {
-    Object.assign(state, { model: false, angle: HOME_ANGLE + offset, pitch: homePitch, zoom: 1 })
+    Object.assign(state, { model: false, fov: homeFov, angle: HOME_ANGLE + offset, pitch: homePitch, zoom: 1 })
     state.focus.copy(homeFocus)
     update()
   }

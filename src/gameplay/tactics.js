@@ -12,6 +12,7 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
   const box = new T.Box3()
   const units = []
   const obstacles = new Map()
+  const decks = base.children.filter(g => g.userData.deckHeight)
   const aimBounds = new T.Box3()
   const toUnit = new T.Matrix4(),
     localMesh = new T.Matrix4()
@@ -58,7 +59,8 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
         corners: selectionCorners(group),
         yaw: group.rotation.y,
         crew: !!crew,
-        radius: crew ? 10 : tank[1] >= 6 ? 51 : 35,
+        radius: group.userData.radius ?? (crew ? 10 : tank[1] >= 6 ? 51 : 35),
+        tank: group.userData.tank ?? index < 3,
         height: crew ? 49 : 57,
         speed: crew ? 64 : 112,
         route: [],
@@ -77,8 +79,9 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
       if (!geometry.boundingBox) geometry.computeBoundingBox()
       box.copy(geometry.boundingBox).applyMatrix4(mesh.matrixWorld)
       if (box.max.y < 12) return
-      if (!obstacles.has(id)) obstacles.set(id, box.clone())
-      else obstacles.get(id).union(box)
+      const key = mesh.userData.footprint ?? id
+      if (!obstacles.has(key)) obstacles.set(key, box.clone())
+      else obstacles.get(key).union(box)
     })
   }
 
@@ -201,9 +204,8 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
   function orderTo(goal) {
     if (!goal || !passable(goal.x, goal.z, 2)) return
     if (!selected.size) {
-      // The three tracked tanks are the first three vehicle groups.
       const tanks = units
-        .filter(unit => unit.index < 3)
+        .filter(unit => unit.tank)
         .sort((a, b) => a.position.distanceToSquared(goal) - b.position.distanceToSquared(goal))
       for (const tank of tanks) {
         const direction = goal.clone().sub(tank.position)
@@ -259,6 +261,11 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
       matrix.makeRotationAxis(axis, unit.yaw - unit.heading)
       offset.makeTranslation(-unit.origin.x, 0, -unit.origin.z)
       matrix.multiply(offset)
+      if (unit.crew && decks.length) {
+        unit.position.y = 0.452
+        for (const deck of decks) unit.position.y = Math.max(unit.position.y, deck.userData.deckHeight(unit.position))
+        matrix.elements[13] = unit.position.y - unit.origin.y
+      }
       matrix.elements[12] += unit.position.x
       matrix.elements[14] += unit.position.z
       if (unit.crew) matrix.elements[3] = Math.sin(unit.distance * 0.156) * unit.walking * 5

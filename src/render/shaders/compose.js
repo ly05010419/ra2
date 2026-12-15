@@ -1,3 +1,6 @@
+import { soviet } from '../../faction.js'
+import yardSurface from './yard-surface.glsl?raw'
+import yardRound from './yard-round.glsl?raw'
 // Shader stages live in .glsl files. Shared code is pulled in with
 // `#include <tidal/name>`, expanded here before three.js sees the source.
 import alloy from './alloy.glsl?raw'
@@ -17,6 +20,15 @@ import terrain from './terrain.glsl?raw'
 import yard from './yard.glsl?raw'
 
 export const chunks = {
+  'reactor-origin': soviet ? 'vec2(365.,757.)' : 'vec2(503.,744.)',
+  'yard-round': soviet ? yardRound : '',
+  'yard-surface': soviet ? yardSurface : '',
+  'yard-light': soviet
+    ? `
+    if(poseId==60. && pass==0){gl_FragColor=vec4(yardSurface(n,eye,L,sun,ambient,grain),1.);return;}
+    if(poseId==64. && pass==0 && wp.y<1.04){gl_FragColor=vec4(forecourt(n,sun,ambient,grain),1.);return;}
+    `
+    : '',
   alloy,
   contact,
   'finish-sampling': finishSampling,

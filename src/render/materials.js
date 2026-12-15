@@ -12,6 +12,9 @@ import { makePanelMap } from '../world/calibration/panels.js'
 import { profileMap } from '../world/calibration/profiles.js'
 import { bayMap, stations } from '../world/calibration/sections.js'
 import { nurseryMap } from '../world/calibration/nursery.js'
+import { base } from '../engine/kit.js'
+import { soviet } from '../faction.js'
+import { yardField } from '../world/soviet/yard-field.js'
 import { world } from '../world/index.js'
 import { composeShader } from './shaders/compose.js'
 import {
@@ -33,6 +36,7 @@ import { lobeRamp, lobeTable, makeWaveCells, noiseMap } from './textures.js'
 export const lighting = new T.ShaderMaterial({
   side: T.DoubleSide,
   uniforms: {
+    ...(soviet ? yardField(base.getObjectByName('装配厂 · 苏军建造厂')) : {}),
     time,
     pass,
     unitMotion,

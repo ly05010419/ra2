@@ -1,3 +1,4 @@
+import { soviet } from '../../faction.js'
 // Fixed IDs for registration against the concept. ID and height are only
 // emitted by the diagnostic pass; render material and reference stay separate.
 import { R, S, base, ground, vec } from '../../engine/kit.js'
@@ -100,4 +101,4 @@ export const assemblyPoses = {
   86: [1498, 642, -1.08, 4.24, 0.9469, 0.9777, 0.2696],
   87: [510, 805, -1.91, 2.8, 1.0097, 0.9958, -0.1341],
 }
-registerAssemblies()
+if (!soviet) registerAssemblies()

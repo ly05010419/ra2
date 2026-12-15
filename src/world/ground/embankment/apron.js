@@ -1,3 +1,4 @@
+import { soviet } from '../../../faction.js'
 // Apron end slabs, footpath turf, the kerbs, cement rubble and drying thatch.
 import * as T from 'three'
 // The long apron ends in a row of wider cut slabs. Their outside ends
@@ -77,6 +78,7 @@ for (const b of base.children) {
   }
 }
 for (const v of [372.8, 382.9, 413.1, 433.2, 453.3, 553.7]) {
+  if (soviet && v < 462) continue
   const p = site(823.65 + 0.55 * jitter(), v, 0.69)
   const slab = box(
     meadow,
@@ -107,6 +109,7 @@ for (const [u, v, n] of [
   [658, 223, 10],
   [658, 118, 9],
 ]) {
+  if (soviet && u > 800 && v < 462) continue
   for (let i = 0; i < n; i++) {
     const k = i * 2.4,
       t = Math.sqrt(sample())

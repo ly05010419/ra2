@@ -11,6 +11,7 @@ export function markSheets(list) {
   geo.setAttribute('sheet', new T.BufferAttribute(labels, 1))
   // Negative labels mark special surfaces independently of assembly IDs.
   // A rooftop flag can share the roof's fit without losing its cloth motion.
+  if (geo.userData.rolledEdge) labels.fill(-1.5)
   if (geo.userData.broadLeaf) labels.fill(-1)
   if (geo.userData.flagSpan) labels.fill(-2 - geo.userData.flagSpan)
 }

@@ -1,3 +1,4 @@
+import { soviet } from '../../faction.js'
 // Orthogonal stations on each asset describe the distances between ribs,
 // decks, and upright supports. Changing a dimension moves every piece of
 // the assembly through that station. The same section is used from both
@@ -27,7 +28,7 @@ stations.needsUpdate = true
     const size = box.getSize(vec()).multiplyScalar(1 / 16)
     if (Math.min(size.x, size.y, size.z) < 0.1) continue
     stationData.set([...box.min.toArray(), 1, ...size.toArray(), 0], first)
-    if (layout[id]) {
+    if (!soviet && layout[id]) {
       if (layout[id].length !== 51) throw Error('Incorrect station count')
       for (let j = 0; j < 17; j++) stationData.set(layout[id].slice(j * 3, j * 3 + 3), first + 8 + j * 4)
     }
@@ -39,7 +40,7 @@ stations.needsUpdate = true
 export const bayCount = Object.values(bayOffsets)[0]?.length === 2187 ? 9 : 5
 export const bayWidth = bayCount ** 3
 export const bayData = new Float32Array(bayWidth * 100 * 4)
-for (const [id, grid] of Object.entries(bayOffsets)) {
+for (const [id, grid] of Object.entries(soviet ? {} : bayOffsets)) {
   if (!stationData[76 * id + 3] || grid.length !== 3 * bayWidth) throw Error('Incorrect bay grid')
   for (let j = 0; j < bayWidth; j++) {
     const point = grid.slice(3 * j, 3 * j + 3)

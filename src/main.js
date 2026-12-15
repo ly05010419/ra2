@@ -1,8 +1,9 @@
+import { soviet } from './faction.js'
 // Entry point: build the world, then wire the camera, input, UI and render loop.
 import './world/index.js'
 import * as T from 'three'
 
-import { scene } from './engine/kit.js'
+import { base, scene } from './engine/kit.js'
 import { lighting } from './render/materials.js'
 import { bakeUnitShadows, makeUnitCasters } from './render/unit-shadows.js'
 import { bake } from './render/bake.js'
@@ -20,7 +21,7 @@ import { createLoop } from './app/loop.js'
 import { installReferenceCapture, installStudies } from './debug/studies.js'
 const $ = s => document.querySelector(s),
   canvas = $('canvas'),
-  bar = $('nav')
+  bar = $('#toolbar')
 // Public builds (the Vercel deployment) hide the toolbar and stay on the
 // fixed 2K real-time buffer; original quality is only for local work.
 const PUBLIC_BUILD = __TIDAL_PUBLIC__
@@ -61,6 +62,14 @@ function start() {
   const camera = makeCamera()
   const hud = createPerformanceHud()
   const options = new URLSearchParams(location.search)
+  const current = $(soviet ? '#soviet' : '#allies')
+  current.setAttribute('aria-current', 'page')
+  current.removeAttribute('href')
+  document.title = '潮汐前哨 · ' + current.textContent.trim() + '基地'
+  const other = new URL(location.href)
+  if (soviet) other.searchParams.delete('faction')
+  else other.searchParams.set('faction', 'soviet')
+  $(soviet ? '#allies' : '#soviet').href = other.href
   if (PUBLIC_BUILD) bar.style.display = 'none'
   if (options.has('fps-check')) failOnShaderErrors(renderer)
 
@@ -69,6 +78,20 @@ function start() {
   const session = { paused: options.has('paused'), dirty: true, shadowDirty: false }
   const invalidate = () => (session.dirty = true)
   const rig = createCameraRig(camera, invalidate)
+  if (soviet && options.has('yard')) {
+    // Match the front and three-quarter views of the construction yard.
+    const front = options.get('yard') === 'front'
+    const yard = base.getObjectByName('装配厂 · 苏军建造厂')
+    rig.state.fov = front ? 5 : 6
+    rig.state.angle = front ? 1.153 : Math.PI / 4
+    rig.state.pitch = front ? 0.445 : 0.443
+    rig.state.zoom = front ? 3.6 : 3.63
+    const right = new T.Vector3(Math.cos(rig.state.angle), 0, -Math.sin(rig.state.angle))
+    rig.state.focus
+      .copy(yard.position)
+      .addScaledVector(right, front ? 17 : 13)
+      .setY(front ? 81 : 77)
+  }
   const tactics = createTactics(camera, rig.groundAt, rig.viewport, invalidate)
   const quality = createQuality({
     renderer,

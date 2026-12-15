@@ -109,7 +109,7 @@
 #else
  void main(){
   vec3 localPosition=position,localNormal=normal;
-  if(sheet<-1.5&&time!=0.&&pass==0)bendCloth(localPosition,localNormal,-sheet-2.);
+#include <tidal/yard-round>  if(sheet<-1.5&&time!=0.&&pass==0)bendCloth(localPosition,localNormal,-sheet-2.);
   wp=(instanceMatrix*vec4(localPosition,1.)).xyz;
   if(realtimeRendering){
    vec3 a=instanceMatrix[0].xyz,b=instanceMatrix[1].xyz,c=instanceMatrix[2].xyz;

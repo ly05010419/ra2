@@ -1,3 +1,4 @@
+import { soviet } from '../../faction.js'
 // Concrete edging blocks remain exposed along the road and at the turn
 // into the shop yard. Grass can come through chipped edges of the forms.
 import { R, base, box, createRandom, ground, part, vec } from '../../engine/kit.js'
@@ -5,6 +6,7 @@ import { foliageMesh } from '../layout.js'
 {
   const rand = createRandom(281409)
   function stone(u, v, h, w, d, light) {
+    if (soviet && u > 800 && v < 470) return
     const center = ground(u - v, (u + v) * 0.5)
     const slab = box(base, light ? 0xada491 : 0x958773, center.x, 0.95, center.z, w / R, h, d / R)
     slab.rotation.set(rand() * 0.03 - 0.015, rand() * 0.056 - 0.028, rand() * 0.027 - 0.013)
@@ -26,6 +28,7 @@ import { foliageMesh } from '../layout.js'
   const jade = [0x656532, 0x7d7a43, 0x515326, 0x544f23]
   const tips = [[], [], [], []]
   function clump(u, v, radius, n) {
+    if (soviet && u > 683 && u < 1176 && v > 7 && v < 463) return
     const center = ground(u - v, (u + v) * 0.5)
     for (let i = 0; i < n; i++) {
       const k = rand() * 6.28,

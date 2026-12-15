@@ -1,20 +1,21 @@
+import { soviet } from '../faction.js'
 // Civilian yard crew. The local +Z axis is forward. Boot soles meet the
 // slab so the lighting pass can cast contact and directional shadows.
 import * as T from 'three'
-import { PI, beam, box, group, part, tube, vec } from '../engine/kit.js'
+import { PI, base, beam, box, group, part, tube, vec } from '../engine/kit.js'
 {
   let state = 0x5ea237
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
-  const denim = 0x31588a,
-    canvas = 0x464e50,
-    vest = 0x394659,
+  const denim = soviet ? 0x7c573c : 0x31588a,
+    canvas = soviet ? 0x58533e : 0x464e50,
+    vest = soviet ? 0x533a31 : 0x394659,
     hem = 0x192633
   const rubber = 0x181717,
     leather = 0x3c3025,
     webbing = 0x51483a,
     reflector = 0xc6b27a
-  const shell = 0x3a659c,
-    trim = 0x7596b3,
+  const shell = soviet ? 0xb33324 : 0x3a659c,
+    trim = soviet ? 0xdeaa5a : 0x7596b3,
     glove = 0x987448,
     skin = 0xab7755
   const oval = new T.SphereGeometry(1, 10, 7)
@@ -172,6 +173,14 @@ import { PI, beam, box, group, part, tube, vec } from '../engine/kit.js'
     g.name = 'Crew ' + id
     g.position.y = 0.452
     g.scale.setScalar(scale)
+    if (soviet && (id === 2 || id === 3)) {
+      const yard = base.children.find(o => o.userData.crewStations)
+      if (yard) {
+        g.position.copy(yard.localToWorld(yard.userData.crewStations[id - 2].clone()))
+        g.rotation.y = id === 2 ? PI - 0.34 : -0.27
+        g.scale.multiplyScalar(0.7)
+      }
+    }
     for (let i = 0; i < 2; i++) leg(g, i * 2 - 1, hips, feet[i])
     round(g, canvas, vec(0, hips + 0.8, 0), 4.97, 3.28, 3.37)
     const body = frame(g, 0, hips, 0)

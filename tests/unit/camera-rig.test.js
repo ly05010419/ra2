@@ -55,6 +55,22 @@ describe('createCameraRig', () => {
     expect(rig.groundAt(W / 8, H / 8).distanceTo(before)).toBeLessThan(1e-3)
   })
 
+  it('keeps the yard lens through zooming and restores the default lens on reset', () => {
+    const camera=makeCamera()
+    const home = camera.fov
+    const lens=createCameraRig(camera,onChange)
+    lens.state.zoom=3.63
+    lens.state.fov=6
+    lens.update()
+    const saved=lens.snapshot()
+    lens.zoomAt(W/4,H/4,3000)
+    expect(camera.position.distanceTo(lens.state.focus)).toBeLessThan(camera.far)
+    lens.restore(saved)
+    expect(camera.fov).toBe(6)
+    lens.reset()
+    expect(camera.fov).toBe(home)
+  })
+
   it('pans so the dragged ground point follows the cursor', () => {
     const from = { x: W / 4, y: H / 4 },
       to = { x: W / 4 + 40, y: H / 4 }

@@ -1,3 +1,4 @@
+import { soviet } from '../../faction.js'
 // Independent dimensions of complete assemblies. The same transform is used
 // in the solar, canopy and opaque passes. Model-space changes are smooth
 // across part boundaries. The height profile keeps every foot at grade.
@@ -31,11 +32,11 @@ const pivots = {
   78: [660, 239, 113],
   79: [366, 386, 94],
 }
-for (const [id, pose] of Object.entries(typeof assemblyPoses === 'undefined' ? {} : assemblyPoses)) {
+for (const [id, pose] of Object.entries(soviet ? {} : assemblyPoses)) {
   const [u, v, h] = pivots[id] || [pose[0], pose[1], Number(id) < 59 ? 57 : 74]
   registerProfile(+id, ground(u + pose[2], v + pose[3]), h)
 }
-registerProfile(40, ground(688, 576), 16)
+if (!soviet) registerProfile(40, ground(688, 576), 16)
 let treeId = 100
 for (const g of base.children)
   if (g.userData.crown) {

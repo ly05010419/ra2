@@ -32,6 +32,7 @@ async function main() {
       '--diff',
       'tests/e2e/diff',
     ])
+    await run('tools/e2e/factions.mjs', ['--url', url])
   } finally {
     await server.close()
   }

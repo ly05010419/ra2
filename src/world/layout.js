@@ -1,3 +1,4 @@
+import { soviet } from '../faction.js'
 import mixtures from '../data/concrete-mixtures.json'
 import * as T from 'three'
 import {
@@ -43,10 +44,10 @@ function banner(x, y, h) {
   for (let i = 0; i < 18; i++) box(g, navy, i * 3, h - 14 - 4 * Math.sin(i * 0.35), 0, 3.1, 24, 1)
   for (let s of [-1, 1]) box(g, silver, 24 + s * 7, h - 14, 1, 15, 4, 1).rotation.z = s * 0.4
 }
-banner(346, 675, 232)
-banner(333, 332, 185)
-banner(975, 397, 181)
-{
+if (!soviet) {
+  banner(346, 675, 232)
+  banner(333, 332, 185)
+  banner(975, 397, 181)
   // Blue enamel housings on stepped concrete pads. The different orientations
   // and tilted panel planes stay in the local coordinate frame of each tower.
   const soot = 0x25272a,
@@ -608,6 +609,7 @@ export const shrub = cluster(100, groveRandom)
   function paved(u, v) {
     const du = v + 0.5 * u,
       dv = v - 0.5 * u
+    if (soviet && du > 682 && du < 1175 && dv > 7 && dv < 463) return true
     if (du >= 663 && du <= 814 && dv >= -460 && dv <= 598) return true
     if (aprons.some(([a, b, c, d]) => du >= a && du <= b && dv >= c && dv <= d)) return true
     const track = 76 + 0.00011 * (u - 390) ** 2 + 0.00121 * Math.max(0, u - 704) ** 2

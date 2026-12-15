@@ -199,7 +199,7 @@
   }
   return 1.-smoothstep(.006,.035,b-a);
  }
- void main(){
+#include <tidal/yard-surface> void main(){
 #ifdef STRUCTURES_ONLY
   const bool pavingFinish=false;
 #else
@@ -348,7 +348,7 @@
   if(finish==6.)albedo=vec3(.728,.703,.667);
   
   vec3 L=normalize(vec3(-sunlight.x,1.,-sunlight.y));
-  float gloss=0.;
+#include <tidal/yard-light>  float gloss=0.;
   float sky=max(.0,n.y);
   float scatter=0.;
 #ifdef STRUCTURES_ONLY
@@ -1191,7 +1191,7 @@
    if(sheetID>.5)rgb+=panelFinish(n,eye,L,ambient,sun,int(sheetID));
   }
   for(int i=0;i<2;i++){
-    vec2 g=i==0?vec2(503.,744.):vec2(790.,919.);
+    vec2 g=i==0?#include <tidal/reactor-origin>:vec2(790.,919.);
     vec2 foot=g-vec2(1024.,576.);
     vec3 core=vec3(foot.x+2.*foot.y,0.,2.*foot.y-foot.x)*.70710678;
     core.y=86.;

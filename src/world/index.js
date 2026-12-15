@@ -1,16 +1,4 @@
-// Build the scene in a fixed order. Later modules refine the parts placed by
-// earlier ones, and the order also fixes the shared random stream.
-import './layout.js'
-import './buildings/architecture.js'
-import './buildings/roofing.js'
-import './vehicles/chassis.js'
-import './vehicles/fleet.js'
-import './vehicles/bodywork.js'
-import './buildings/workshop.js'
-import './buildings/fenestration.js'
-import './buildings/utilities.js'
-import './buildings/cladding.js'
-import './buildings/shells.js'
+// The selected faction is in place. Register it before adding scenery.
 import './calibration/registration.js'
 import './vegetation/courtyard-trees.js'
 import './ground/pavement.js'

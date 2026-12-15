@@ -6,4 +6,5 @@ import './architecture/power-plants.js'
 import './architecture/industrial-halls.js'
 import './architecture/refinery.js'
 import './architecture/dormitories.js'
-import './architecture/standards.js'
+import { buildStandards } from './architecture/standards.js'
+buildStandards()
