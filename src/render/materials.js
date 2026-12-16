@@ -12,9 +12,9 @@ import { makePanelMap } from '../world/calibration/panels.js'
 import { profileMap } from '../world/calibration/profiles.js'
 import { bayMap, stations } from '../world/calibration/sections.js'
 import { nurseryMap } from '../world/calibration/nursery.js'
-import { base } from '../engine/kit.js'
+import { base, vec } from '../engine/kit.js'
 import { soviet } from '../faction.js'
-import { yardField } from '../world/soviet/yard-field.js'
+import { yardField } from '../world/buildings/yard-field.js'
 import { world } from '../world/index.js'
 import { composeShader } from './shaders/compose.js'
 import {
@@ -33,10 +33,13 @@ import {
 } from './uniforms.js'
 import { coastField, emptyDepth, lamp, movingLamp, shadowTiles, terrainLightMap } from './targets.js'
 import { lobeRamp, lobeTable, makeWaveCells, noiseMap } from './textures.js'
+const dock = base.getObjectByName('盟军船厂')
 export const lighting = new T.ShaderMaterial({
   side: T.DoubleSide,
   uniforms: {
-    ...(soviet ? yardField(base.getObjectByName('装配厂 · 苏军建造厂')) : {}),
+    ...(soviet
+      ? yardField(base.getObjectByName('装配厂 · 苏军建造厂'))
+      : { ...yardField(dock, vec(224, 160, 208), 3), moorings: { value: new Float32Array(dock.userData.moorings) } }),
     time,
     pass,
     unitMotion,

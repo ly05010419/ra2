@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盟军船厂 · 五轮评审</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e3edf8;background:#101922;font:15px/1.5 system-ui,sans-serif}
+main{width:min(94vw,max(62vh,450px),774px);margin:3vh auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(22px,3vw,30px);margin:0}
+nav{margin:12px 0;gap:4px}
+button,a{font:inherit;cursor:pointer;color:inherit;padding:.45em .75em;text-decoration:none;background:#1a2939;border:1px solid #3e5267;border-radius:5px}
+button{flex:1;padding:.45em 0}
+button[aria-pressed=true]{background:#325782;border-color:#76aeee}
+button:hover,a:hover{border-color:#a6ceff}
+figure{margin:12px 0;position:relative;overflow:hidden;aspect-ratio:596/693;--split:42%;background:#213346}
+img{position:absolute;width:100%;height:100%;object-fit:cover}
+#ref{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+i{position:absolute;left:var(--split);height:100%;width:2px;background:#ffe3a3;transform:translateX(-1px)}
+i:after{position:absolute;top:50%;left:50%;content:'◂  ▸';white-space:pre;transform:translate(-50%,-50%);background:#ffe3a3;color:#31271f;font:20px/38px system-ui;width:38px;text-align:center;border-radius:50%}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid #ffe3a3}
+b{position:absolute;top:10px;padding:.3em .8em;border-radius:3px;background:#101922ca;font-size:13px;font-weight:500}
+b:first-of-type{left:10px} b:last-of-type{right:10px}
+p{margin:0;min-height:3em;font-size:14px}
+footer{color:#b6c8dc;font-size:14px}
+</style>
+<main>
+<header><h1>盟军船厂</h1><a id="open" href="/?dock">旋转查看模型 ↗</a></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button>
+</nav>
+<p aria-live="polite"></p>
+<figure>
+<img id="view" alt="船厂实景截图" src="shipyard/round-5.png">
+<img id="ref" alt="提供的船厂参考图" src="shipyard/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="shipyard/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '按图定位四座圆塔和拱架。前右塔顶偏低，吊臂拉索的连接还不完整。',
+  '调整塔高和拉索，补上滑轮、检修平台和小艇。塔顶高光太亮，拱架内侧偏暗。',
+  '压低金属高光，补上塔脚水线、倒影和浪花。海面波纹过密，远处反光明显。',
+  '补充塔脚管线、拱架铆钉和吊臂末端，切换到实时画质检查。海面深浅交界仍然明显。',
+  '柔化海面过渡，调整卷扬机和拉索位置，收短吊臂让三爪完整入镜。海浪、反光和局部构件仍与原图有差异。'
+]
+const buttons = document.querySelectorAll('button')
+function show(index){
+  const file='shipyard/round-'+(index+1)+'.png'
+  document.querySelector('#view').src=file
+  document.querySelector('#full').href=file
+  document.querySelector('p').textContent=notes[index]
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+}
+buttons.forEach((button,index)=>button.onclick=()=>show(index))
+show(4)
+const slider=document.querySelector('input'),stage=document.querySelector('figure')
+const [left,right]=stage.querySelectorAll('b')
+slider.oninput=()=>{
+  stage.style.setProperty('--split',slider.value+'%')
+  left.hidden=slider.valueAsNumber<20
+  right.hidden=slider.valueAsNumber>80
+}
+if(location.protocol==='file:')document.querySelector('#open').hidden=true
+</script>
+</html>

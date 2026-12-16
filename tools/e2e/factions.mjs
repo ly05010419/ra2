@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { PNG } from 'pngjs'
 import { DEFAULT_URL, openGame, parseArgs } from '../browser.mjs'
 import { runScenario } from './interaction.mjs'
 
@@ -23,7 +25,20 @@ async function switchTo(id) {
 }
 
 try {
+  const dock = page.locator('#dock')
+  await dock.click()
+  await page.waitForSelector('#dock[aria-pressed=true]')
+  const closeup = await page.screenshot({
+    clip: { x: 413, y: 0, width: 774, height: 900 },
+    style: 'nav,#controls,#performance{visibility:hidden!important}',
+    path: 'tests/e2e/current/shipyard.png',
+  })
+  const reference = await readFile('tests/e2e/shipyard/round-5.png')
+  assert.ok(PNG.sync.read(closeup).data.equals(PNG.sync.read(reference).data), 'Shipyard close-up changed')
+  await dock.click()
+  assert.equal(await dock.getAttribute('aria-pressed'), 'false')
   await switchTo('soviet')
+  assert.equal(await dock.isVisible(), false)
   const result = await runScenario(page, async name => {
     const file = { home: 'soviet-base', zoom: 'soviet-closeup' }[name]
     if (file) await capture(file)
@@ -47,8 +62,9 @@ try {
   assert.ok(!views[0].equals(views[1]), 'The two construction yard viewpoints should be distinct')
   await switchTo('allies')
   assert.equal(new URL(page.url()).searchParams.has('faction'), false)
+  assert.ok(await dock.isVisible())
   assert.deepEqual(errors, [])
-  console.log('OK       faction switch and Soviet movement')
+  console.log('OK       Allied shipyard, faction switch and Soviet movement')
 } finally {
   await browser.close()
 }

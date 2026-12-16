@@ -2,12 +2,10 @@ import * as T from 'three'
 import { vec } from '../../engine/kit.js'
 
 // A small, static occupancy volume keeps the shadowing between the fingers,
-// pipes and bricks independent of the viewing direction. One cell spans two
-// model units. Mip levels describe increasingly large neighbourhoods.
-export function yardField(yard) {
-  const size = vec(192, 128, 176)
+// pipes and bricks independent of the viewing direction. Mip levels describe increasingly large neighbourhoods.
+export function yardField(yard, size = vec(192, 128, 176), cell = 2) {
   const data = new Uint8Array(size.x * size.y * size.z)
-  const toCell = new T.Matrix4().makeScale(0.5, 0.5, 0.5).setPosition(96, 6, 88)
+  const toCell = new T.Matrix4().makeScale(1 / cell, 1 / cell, 1 / cell).setPosition(size.x / 2, 6, size.z / 2)
   yard.updateWorldMatrix(true, true)
   const frame = yard.matrixWorld.clone().invert()
   const transform = new T.Matrix4()

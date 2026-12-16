@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { PI, beam, box, group, part, sides, tube, vec } from '../../engine/kit.js'
+import { PI, beam, box, part, sides, tube, vec } from '../../engine/kit.js'
 import { local } from '../buildings/utilities/shared.js'
 
 export const red = 0xc42e20,
@@ -13,22 +13,7 @@ export const red = 0xc42e20,
   pale = 0xc5c1ae,
   glass = 0x254655,
   lamp = 0xffad43
-// Keep the highly detailed metal parts in structure batches, separate from
-// terrain primitives that use the cheaper real-time material.
-const castings = new WeakMap()
-export function assembly(id, name, u, v, yaw, build) {
-  const g = group(u, v, yaw)
-  g.name = name
-  build(g)
-  g.traverse(o => {
-    if (!o.isMesh) return
-    if (!castings.has(o.geometry)) castings.set(o.geometry, o.geometry.clone())
-    o.geometry = castings.get(o.geometry)
-    o.userData.pose = id
-    o.userData.asset = name
-  })
-  return g
-}
+export { assembly } from '../buildings/assembly.js'
 
 // Faceted relief with a ridge from the centre to each point.
 const relief = new T.BufferGeometry()

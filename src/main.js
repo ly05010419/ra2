@@ -67,6 +67,8 @@ function start() {
   current.removeAttribute('href')
   document.title = '潮汐前哨 · ' + current.textContent.trim() + '基地'
   const other = new URL(location.href)
+  other.searchParams.delete('dock')
+  other.searchParams.delete('yard')
   if (soviet) other.searchParams.delete('faction')
   else other.searchParams.set('faction', 'soviet')
   $(soviet ? '#allies' : '#soviet').href = other.href
@@ -111,6 +113,35 @@ function start() {
     rig.state.model = modelView
     toolbar.showViewMode(modelView)
   }
+  const dockButton = $('#dock')
+  const reset = () => {
+    rig.reset()
+    dockButton.setAttribute('aria-pressed', 'false')
+    dockButton.textContent = '船厂'
+  }
+  if (!soviet) {
+    const dock = base.getObjectByName('盟军船厂')
+    const viewDock = () => {
+      // Vertical span and centre of the supplied 596 × 693 view in model units.
+      rig.restore({
+        fov: 5,
+        angle: dock.rotation.y,
+        pitch: Math.PI / 6,
+        zoom: 1248 / (693 * dock.scale.x),
+        focus: dock.localToWorld(new T.Vector3(34, 189, 0)),
+      })
+      setView(true)
+      dockButton.setAttribute('aria-pressed', 'true')
+      dockButton.textContent = '全景'
+    }
+    dockButton.hidden = $('#dock-divider').hidden = false
+    dockButton.onclick = () => {
+      if (dockButton.getAttribute('aria-pressed') === 'true') reset()
+      else viewDock()
+      dockButton.blur()
+    }
+    if (options.has('dock')) viewDock()
+  }
   const turn = step => {
     rig.turn(step)
     toolbar.showViewMode(true)
@@ -119,7 +150,7 @@ function start() {
   const actions = {
     turn,
     setView,
-    reset: rig.reset,
+    reset,
     toggleInputLog: inputTrace.toggle,
     togglePerformance: hud.toggle,
     toggleQuality: () => PUBLIC_BUILD || quality.toggle(() => (session.shadowDirty = true)),
@@ -134,7 +165,7 @@ function start() {
     turnRight: () => turn(1),
     toggleView: () => setView(!rig.state.model),
     pressPause: toolbar.pressPause,
-    reset: rig.reset,
+    reset,
     clearSelection: tactics.clear,
     toggleInputLog: inputTrace.toggle,
     togglePerformance: hud.toggle,

@@ -1,4 +1,5 @@
 import { soviet } from '../../faction.js'
+import shipyard from './shipyard.glsl?raw'
 import yardSurface from './yard-surface.glsl?raw'
 import yardRound from './yard-round.glsl?raw'
 // Shader stages live in .glsl files. Shared code is pulled in with
@@ -21,14 +22,15 @@ import yard from './yard.glsl?raw'
 
 export const chunks = {
   'reactor-origin': soviet ? 'vec2(365.,757.)' : 'vec2(503.,744.)',
-  'yard-round': soviet ? yardRound : '',
-  'yard-surface': soviet ? yardSurface : '',
+  'sea-color': soviet ? 'water(p,d,grain)' : 'dockWater(water(p,d,grain),eye,d)',
+  'yard-round': yardRound,
+  'yard-surface': soviet ? yardSurface : shipyard,
   'yard-light': soviet
     ? `
     if(poseId==60. && pass==0){gl_FragColor=vec4(yardSurface(n,eye,L,sun,ambient,grain),1.);return;}
     if(poseId==64. && pass==0 && wp.y<1.04){gl_FragColor=vec4(forecourt(n,sun,ambient,grain),1.);return;}
     `
-    : '',
+    : 'if(poseId==72. && pass==0){gl_FragColor=vec4(shipyardSurface(n,eye),1.);return;}\n',
   alloy,
   contact,
   'finish-sampling': finishSampling,

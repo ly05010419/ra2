@@ -58,6 +58,12 @@
       font-size: 13px;
       font-weight: 600;
     }
+    @media (max-height: 840px) {
+      #factions:has(#dock:not([hidden])) {
+        right: 50%;
+        transform: translateX(50%);
+      }
+    }
     #factions a {
       display: flex;
       align-items: center;
@@ -293,7 +299,9 @@
     ><button id="inputLog">输入日志</button><button id="performanceToggle" title="显示或隐藏性能面板（P）">性能</button
     ><button id="qualityToggle" title="切换固定 2560 × 1440 实时渲染和带超采样的原画质">2K 实时</button>
   </nav>
-  <nav id="factions" aria-label="切换阵营">
+  <nav id="factions" aria-label="阵营和视角">
+    <button id="dock" hidden aria-pressed="false" title="切换盟军船厂近景与基地全景">船厂</button
+    ><span hidden id="dock-divider"></span>
     <a id="allies" href="./"
       ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6l8 3 3-4 3 4 8-3-2 5-6 2-3 6-3-6-6-2z" /></svg>盟军</a
     >

@@ -283,7 +283,7 @@
 #ifdef GROUND_BAKE
     if(d<0.)discard;
 #else
-    if(d<0.){gl_FragColor=vec4(water(p,d,grain),1.);return;}
+    if(d<0.){gl_FragColor=vec4(#include <tidal/sea-color>,1.);return;}
 #endif
   }
 #ifdef GROUND_BAKE
