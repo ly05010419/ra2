@@ -53,8 +53,8 @@ samples.needsUpdate = true
 // component. Four discrete grades control oxidation, direct sun response,
 // grazing sheen, and the bluish reflection of the sky on the rolled sheet.
 export function makeTemperMap() {
-  if (stockList.length > 16384) throw Error('Stock book overflow')
-  const data = new Float32Array(128 * 128 * 4)
+  const rows = Math.ceil(stockList.length / 128)
+  const data = new Float32Array(128 * rows * 4)
   for (let i = 1; i < stockList.length; i++) {
     const grades = temperGrades[stockList[i]]
     if (!grades) continue
@@ -65,7 +65,7 @@ export function makeTemperMap() {
       4 * i,
     )
   }
-  const map = new T.DataTexture(data, 128, 128, T.RGBAFormat, T.FloatType)
+  const map = new T.DataTexture(data, 128, rows, T.RGBAFormat, T.FloatType)
   map.needsUpdate = true
   return map
 }
@@ -109,7 +109,8 @@ export function makeShelterMap() {
   return map
 }
 export function makeMilledMap() {
-  const data = new Float32Array(128 * 128 * 16)
+  const rows = Math.ceil(stockList.length / 128)
+  const data = new Float32Array(128 * rows * 16)
   for (let i = 1; i < stockList.length; i++) {
     const row = milling[stockList[i]]
     if (!row) continue
@@ -120,7 +121,7 @@ export function makeMilledMap() {
       i * 16,
     )
   }
-  const map = new T.DataTexture(data, 512, 128, T.RGBAFormat, T.FloatType)
+  const map = new T.DataTexture(data, 512, rows, T.RGBAFormat, T.FloatType)
   map.needsUpdate = true
   return map
 }

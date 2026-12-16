@@ -2,12 +2,14 @@ import * as T from 'three'
 import { PI, base, ground, vec } from '../engine/kit.js'
 import { strides, unitMotion } from '../render/uniforms.js'
 import { inputTrace } from '../debug/input-trace.js'
-import { createNavigator } from './navigation.js'
-export function createTactics(camera, groundAt, viewport, invalidate) {
+import { createNavigator, createSeaNavigator } from './navigation.js'
+import { createBuildingSelection } from './buildings.js'
+export function createTactics(camera, groundAt, viewport, invalidate, aircraft = []) {
   const overlay = document.querySelector('#tactics')
   const marquee = document.querySelector('#selection-box')
   const confirmation = document.querySelector('#move-marker')
   const selected = new Set()
+  const buildings = createBuildingSelection()
   const scratch = vec()
   const box = new T.Box3()
   const units = []
@@ -41,28 +43,51 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
     [ground(745, 1088.5), ground(1796, 563)],
   ]
   base.updateMatrixWorld(true)
-  for (const group of base.children) {
+  const vessels = base.children.filter(group => group.userData.vessel)
+  const land = createNavigator(obstacles, walls)
+  const sea = vessels.length ? createSeaNavigator(base.getObjectByName('苏军船厂')) : null
+  for (const group of [...base.children.filter(g => !g.userData.vessel), ...vessels, ...aircraft]) {
+    const vessel = group.userData.vessel
+    const air = aircraft.includes(group)
     const tank = /^车辆 ([1-7])$/.exec(group.name)
     const crew = /^Crew ([1-6])$/.exec(group.name)
-    if (tank || crew) {
-      const index = tank ? Number(tank[1]) - 1 : Number(crew[1]) + 6
+    if (tank || crew || air || vessel) {
+      const index = vessel
+        ? group.userData.motionIndex
+        : air
+          ? unitMotion.value.length + aircraft.indexOf(group)
+          : tank
+            ? Number(tank[1]) - 1
+            : Number(crew[1]) + 6
       const origin = group.position.clone()
       const marker = document.createElement('div')
-      marker.className = 'unit-marker'
+      marker.className = vessel
+        ? 'unit-marker vessel'
+        : air
+          ? 'unit-marker aircraft'
+          : crew
+            ? 'unit-marker crew'
+            : 'unit-marker'
       marker.hidden = true
       overlay.append(marker)
       const unit = {
         index,
         origin,
-        position: origin.clone(),
+        position: air ? group.position : origin.clone(),
+        airship: air ? group : null,
+        vessel,
+        homeFrame: vessel ? group.matrixWorld.clone().invert() : null,
         heading: group.rotation.y,
         corners: selectionCorners(group),
         yaw: group.rotation.y,
         crew: !!crew,
-        radius: group.userData.radius ?? (crew ? 10 : tank[1] >= 6 ? 51 : 35),
+        radius: vessel
+          ? vessel.radius
+          : air
+            ? 147 * group.scale.x
+            : (group.userData.radius ?? (crew ? 10 : tank[1] >= 6 ? 51 : 35)),
         tank: group.userData.tank ?? index < 3,
-        height: crew ? 49 : 57,
-        speed: crew ? 64 : 112,
+        speed: vessel ? vessel.speed : air ? 142 : crew ? 64 : 112,
         route: [],
         distance: 0,
         walking: 0,
@@ -74,18 +99,18 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
     }
     group.traverse(mesh => {
       const id = mesh.userData.pose
-      if (!mesh.isMesh || id < 41 || id > 87 || !id) return
+      if (!mesh.isMesh || id < 40 || id > 87 || !id) return
       const geometry = mesh.geometry
       if (!geometry.boundingBox) geometry.computeBoundingBox()
       box.copy(geometry.boundingBox).applyMatrix4(mesh.matrixWorld)
-      if (box.max.y < 12) return
+      buildings.register(mesh, box)
+      if (id === 40 || (box.max.y < 12 && !mesh.userData.solidFoundation)) return
       const key = mesh.userData.footprint ?? id
       if (!obstacles.has(key)) obstacles.set(key, box.clone())
       else obstacles.get(key).union(box)
     })
   }
 
-  const { passable, findRoute } = createNavigator(obstacles, walls)
   function screen(p) {
     const bounds = viewport()
     scratch.copy(p).project(camera)
@@ -129,18 +154,31 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
     const padding = unit.crew ? 5 : 6
     return { left: left - padding, right: right + padding, top: top - padding, bottom: bottom + padding }
   }
+  const picker = new T.Raycaster()
   function select(a, b, add, boxSelect) {
     marquee.hidden = true
+    buildings.clear()
     if (!add) selected.clear()
     const rect = dragBox(a, b)
-    let hit,
-      best = Infinity
+    let groundHit, airHit
+    let best = Infinity,
+      airDistance = Infinity
     const candidates = []
+    const view = viewport()
+    if (!boxSelect)
+      picker.setFromCamera(new T.Vector2((2 * (b.x - view.x)) / view.w - 1, 1 - (2 * (b.y - view.y)) / view.h), camera)
     for (const unit of units) {
       const bounds = projectedBounds(unit)
       if (!bounds) continue
       candidates.push({ unit: unit.index, ...bounds })
       if (boxSelect) {
+        // A ship's projected box includes a lot of empty sky around the fins.
+        if (unit.airship) {
+          const { x, y } = screen(unit.position)
+          if (x >= rect.left && x <= rect.left + rect.width && y >= rect.top && y <= rect.top + rect.height)
+            selected.add(unit)
+          continue
+        }
         if (
           bounds.left <= rect.left + rect.width &&
           bounds.right >= rect.left &&
@@ -151,17 +189,30 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
         continue
       }
       if (b.x < bounds.left || b.x > bounds.right || b.y < bounds.top || b.y > bounds.bottom) continue
+      if (unit.airship) {
+        // The hull is well above the terrain. Only intercept clicks on its silhouette.
+        unit.airship.updateWorldMatrix(true, true)
+        const nearest = picker.intersectObject(unit.airship, true)[0]
+        if (nearest && nearest.distance < airDistance) {
+          airHit = unit
+          airDistance = nearest.distance
+        }
+        continue
+      }
       const x = (2 * b.x - bounds.left - bounds.right) / (bounds.right - bounds.left)
       const y = (2 * b.y - bounds.top - bounds.bottom) / (bounds.bottom - bounds.top)
       const score = x * x + y * y
       if (score < best) {
-        hit = unit
+        groundHit = unit
         best = score
       }
     }
+    const hit = airHit ?? groundHit
     if (hit) {
       if (add && selected.has(hit)) selected.delete(hit)
       else selected.add(hit)
+    } else if (!boxSelect && !selected.size) {
+      buildings.pick(picker)
     }
     inputTrace.add('result', {
       start: a,
@@ -176,17 +227,18 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
   }
   function parkingOutside(group) {
     return units
-      .filter(unit => !group.includes(unit))
+      .filter(unit => !unit.airship && !!unit.vessel === !!group[0].vessel && !group.includes(unit))
       .map(unit => ({ position: unit.route.at(-1) || unit.position, radius: unit.radius }))
   }
   function routeTo(unit, goal, bearing, idle, reserved = []) {
+    const { passable, findRoute } = unit.vessel ? sea : land
     const parking = [...idle, ...reserved]
     for (let i = 0; i < 75; i++) {
       const angle = i * 2.399963 + bearing,
         r = i ? 33 * Math.sqrt(i) : 0
       const point = goal.clone().add(vec(Math.sin(angle) * r, 0, Math.cos(angle) * r))
       if (!passable(point.x, point.z, unit.radius, parking)) continue
-      const route = findRoute(unit.position, point, unit.radius, idle)
+      const route = findRoute(unit.position, point, unit.radius, unit.vessel ? parking : idle)
       if (route.length) return route
     }
     return []
@@ -202,7 +254,29 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
     orderTo(groundAt(x, y))
   }
   function orderTo(goal) {
-    if (!goal || !passable(goal.x, goal.z, 2)) return
+    if (!goal || buildings.active) return
+    const airborne = [...selected].filter(u => u.airship)
+    if (airborne.length) {
+      // Reserve separate airspace even above an occupied building or the sea.
+      const parked = units.filter(u => u.airship && !selected.has(u)).map(u => u.route.at(-1) ?? u.position)
+      const target = goal.clone().setY(0).clampLength(0, 1480)
+      for (const unit of airborne) {
+        const point = target.clone().setY(unit.position.y)
+        for (let i = 1; i <= 24 && parked.some(p => p.distanceTo(point) < 300); i++) {
+          const a = i * 2.399963,
+            span = 315 * Math.ceil(i / 7)
+          point.x = target.x + Math.sin(a) * span
+          point.z = target.z + Math.cos(a) * span
+        }
+        parked.push(point)
+        unit.route = [point]
+      }
+      confirmMove(target)
+      if (airborne.length === selected.size) return
+    }
+    const water = sea?.passable(goal.x, goal.z, 2)
+    if (!water && !land.passable(goal.x, goal.z, 2)) return
+    if (water && !selected.size) return
     if (!selected.size) {
       const tanks = units
         .filter(unit => unit.tank)
@@ -217,7 +291,13 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
       }
       return
     }
-    const formation = [...selected].sort((a, b) => b.radius - a.radius)
+    const formation = [...selected]
+      .filter(u => !u.airship && !!u.vessel === !!water)
+      // Send the nearer ship ahead. The other route also clears its berth.
+      .sort((a, b) =>
+        water ? a.position.distanceToSquared(goal) - b.position.distanceToSquared(goal) : b.radius - a.radius,
+      )
+    if (!formation.length) return
     const idle = parkingOutside(formation)
     const reserved = []
     const center = formation.reduce((sum, unit) => sum.add(unit.position), vec()).divideScalar(formation.length)
@@ -238,14 +318,16 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
     for (const unit of units) {
       const target = unit.route[0]
       if (!target && !unit.walking) continue
-      changed = true
+      if (!unit.airship) changed = true
       if (target) {
         const dx = target.x - unit.position.x,
           dz = target.z - unit.position.z
         const angle = Math.atan2(dx, dz) - (unit.crew ? 0 : PI / 2)
         const gap = Math.atan2(Math.sin(angle - unit.yaw), Math.cos(angle - unit.yaw))
-        unit.yaw += T.MathUtils.clamp(gap, -dt * 5, dt * 5)
-        if (unit.crew || Math.abs(gap) < 1.02) {
+        const turn = dt * (unit.airship ? 1.52 : unit.vessel ? 2 : 5)
+        unit.yaw += T.MathUtils.clamp(gap, -turn, turn)
+        if (unit.airship) unit.airship.rotation.y = unit.yaw
+        if (unit.crew || Math.abs(gap) < (unit.vessel ? 0.26 : 1.02)) {
           const length = Math.hypot(dx, dz),
             step = Math.min(length, dt * unit.speed)
           if (length > 0) {
@@ -256,6 +338,7 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
           if (step === length) unit.route.shift()
         }
       }
+      if (unit.airship) continue
       if (unit.crew) unit.walking = T.MathUtils.clamp(unit.walking + (target ? 1 : -1) * dt * 6, 0, 1)
       const matrix = unitMotion.value[unit.index]
       matrix.makeRotationAxis(axis, unit.yaw - unit.heading)
@@ -268,6 +351,7 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
       }
       matrix.elements[12] += unit.position.x
       matrix.elements[14] += unit.position.z
+      if (unit.vessel) unit.vessel.frame.multiplyMatrices(unit.homeFrame, offset.copy(matrix).invert())
       if (unit.crew) matrix.elements[3] = Math.sin(unit.distance * 0.156) * unit.walking * 5
     }
     return changed
@@ -275,25 +359,20 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
   function updateMarkers(now) {
     const bounds = viewport()
     overlay.style.clipPath = `inset(${bounds.y}px ${bounds.x}px)`
+    buildings.update(screen, bounds)
     for (const unit of units) {
       unit.marker.hidden = !selected.has(unit)
       if (unit.marker.hidden) continue
-      const point = screen(unit.position)
-      unit.marker.hidden = point.z < -1 || point.z > 1
-      const size = Math.max(
-        14,
-        Math.abs(
-          screen(
-            unit.position
-              .clone()
-              .addScaledVector(vec(camera.matrixWorld.elements[0], 0, camera.matrixWorld.elements[2]), unit.radius),
-          ).x - point.x,
-        ) * 2.1,
-      )
-      unit.marker.style.left = point.x + 'px'
-      unit.marker.style.top = point.y + 'px'
-      unit.marker.style.width = size + 'px'
-      unit.marker.style.height = size * 0.52 + 'px'
+      const rect = projectedBounds(unit)
+      if (!rect) {
+        unit.marker.hidden = true
+        continue
+      }
+      // Use the same projected silhouette as picking. Pixel snapping keeps the dividers crisp.
+      unit.marker.style.left = Math.round((rect.left + rect.right) / 2) + 'px'
+      // The top corners above a sloping hull are empty space.
+      const inset = unit.crew ? 0 : (rect.bottom - rect.top - 12) * 0.12
+      unit.marker.style.top = Math.round(rect.top + inset) + 'px'
     }
     confirmation.hidden = !destination || now >= expires
     if (!confirmation.hidden) {
@@ -315,6 +394,7 @@ export function createTactics(camera, groundAt, viewport, invalidate) {
     },
     clear() {
       selected.clear()
+      buildings.clear()
       updateMarkers(performance.now())
     },
   }

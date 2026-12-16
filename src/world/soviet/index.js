@@ -1,6 +1,7 @@
 import { sunlight } from '../../render/uniforms.js'
 import { buildStandards } from '../buildings/architecture/standards.js'
 import './buildings.js'
+import './boats.js'
 import './forecourt.js'
 import './power.js'
 import './fleet.js'

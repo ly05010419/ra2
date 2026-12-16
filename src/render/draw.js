@@ -1,3 +1,4 @@
+import { renderAirships } from './airships.js'
 // Per-frame draw: chooses materials, culls vegetation tiles and composes passes.
 import * as T from 'three'
 import { scene } from '../engine/kit.js'
@@ -5,6 +6,7 @@ import { world } from '../world/index.js'
 import { terrainLightReady } from './uniforms.js'
 import { lighting, setLiveMaterials, vegetationLighting } from './materials.js'
 import { bakeTerrainLight } from './bake.js'
+import { renderEnergy } from './energy.js'
 import { renderVapor } from './atmosphere.js'
 import { lens, optics, screenSize, sensor } from './lens.js'
 const liveGeometry = world.children.flatMap(mesh => {
@@ -75,8 +77,9 @@ export function drawWorld(renderer, camera, metrics, fullQuality = true, zoom = 
     for (const { mesh } of coastBatches) mesh.renderOrder = 0
     for (const { mesh, full } of liveGeometry) mesh.geometry = full
     metrics?.record('scene', renderer.info.render)
-    renderVapor(renderer, camera, false)
-    metrics?.record('other', renderer.info.render)
+    renderAirships(renderer, camera)
+    if (renderEnergy(renderer, camera)) metrics?.record('other', renderer.info.render)
+    if (renderVapor(renderer, camera, false)) metrics?.record('other', renderer.info.render)
     renderer.autoClear = true
     return
   }
@@ -91,8 +94,9 @@ export function drawWorld(renderer, camera, metrics, fullQuality = true, zoom = 
   // The vendored Three.js resets renderer.info on each render call.
   metrics?.record('scene', renderer.info.render)
   renderer.autoClear = false
-  renderVapor(renderer, camera, true)
-  metrics?.record('other', renderer.info.render)
+  renderAirships(renderer, camera)
+  if (renderEnergy(renderer, camera)) metrics?.record('other', renderer.info.render)
+  if (renderVapor(renderer, camera, true)) metrics?.record('other', renderer.info.render)
   renderer.setRenderTarget(null)
   renderer.render(optics, camera)
   metrics?.record('other', renderer.info.render)

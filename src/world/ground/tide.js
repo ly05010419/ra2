@@ -10,6 +10,8 @@ import { terrain } from '../layout.js'
   const a = coastline.attributes.position
   const offshore = (x, extent) => {
     const distance = Math.abs(x)
+    // Extend only the last strip for shallow orbits, preserving coastline detail.
+    if (distance === 1) return x * 26000
     const far = Math.max(0, (distance - 0.875) / 0.125)
     return x * extent + Math.sign(x) * far * far * (5100 - extent)
   }

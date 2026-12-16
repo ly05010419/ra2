@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军车辆与空艇 · 多角度对照</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:1610/977;--size:105vh;--max:1440px">
+<header><h1>苏军车辆与空艇</h1><div id="open"><a id="studio">白底旋转 ↗</a> <a id="base">基地近景 ↗</a></div></header>
+<nav aria-label="单位">
+<button data-unit="tank">重型坦克</button><button data-unit="light">单炮坦克</button>
+<button data-unit="miner" data-aspect="1683/934">矿车</button><button data-unit="kirov" data-aspect="1683/935">基洛夫</button>
+</nav>
+<figure>
+<img id="view" alt="多角度实景截图" src="tank/directions.png">
+<img id="ref" alt="用户提供的参考图" src="tank/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full">查看截图</a></footer>
+</main>
+<script>
+const buttons = document.querySelectorAll('button')
+const stage = document.querySelector('figure')
+const slider = document.querySelector('input')
+function show(button) {
+  const { unit, aspect } = button.dataset
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)))
+  stage.style.aspectRatio = aspect || '1610/977'
+  document.querySelector('#view').src = document.querySelector('#full').href = unit + '/directions.png'
+  document.querySelector('#ref').src = unit + '/reference.png'
+  const link = '/?faction=soviet&' + unit
+  document.querySelector('#studio').href = link + '=studio&quality'
+  document.querySelector('#base').href = link
+}
+buttons.forEach(b => b.onclick = () => show(b))
+show([...buttons].find(b => b.dataset.unit === location.hash.slice(1)) || buttons[0])
+const [left, right] = stage.querySelectorAll('b')
+slider.oninput = () => {
+  stage.style.setProperty('--split', slider.value + '%')
+  left.hidden = slider.valueAsNumber < 20
+  right.hidden = slider.valueAsNumber > 80
+}
+if (location.protocol === 'file:') document.querySelector('#open').hidden = true
+</script>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军精炼厂 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main>
+<header><h1>苏军精炼厂</h1><div id="open"><a href="/?faction=soviet&amp;refinery=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;refinery">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
+<figure>
+<img id="view" alt="精炼厂实景截图" src="refinery/round-5.png">
+<img id="ref" alt="提供的精炼厂参考图" src="refinery/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="refinery/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '对照双炉轮廓和烟囱高度。左侧百叶罩偏外，屋顶过宽，金矿石偏亮、偏尖。',
+  '收窄屋顶，调整百叶罩、金矿堆和坡道。炉身高光偏白，左侧两根回流管挤在一起。',
+  '分开回流管并减弱高光。白底下可以看到底座下方的亮缝，卸料口缺少支撑细节。',
+  '底座贴地，补齐卸料口支架和管线。侧面仍能看到百叶罩下方有空隙。',
+  '补上百叶罩下方的支撑。双炉和坡道已对齐主要轮廓，金属反光和矿石排列仍与原图有差异。',
+  '精炼厂在苏军基地中的近景。卸料坡道接到道路，两辆矿车保留在厂房旁。'
+]
+</script>
+<script src="review.js"></script>
+</html>

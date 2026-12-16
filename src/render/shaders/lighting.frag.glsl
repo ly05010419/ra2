@@ -199,7 +199,7 @@
   }
   return 1.-smoothstep(.006,.035,b-a);
  }
-#include <tidal/yard-surface> void main(){
+#include <tidal/yard-surface> void main(){#include <tidal/studio>
 #ifdef STRUCTURES_ONLY
   const bool pavingFinish=false;
 #else
@@ -283,7 +283,13 @@
 #ifdef GROUND_BAKE
     if(d<0.)discard;
 #else
-    if(d<0.){gl_FragColor=vec4(#include <tidal/sea-color>,1.);return;}
+    if(d<0.){
+      vec2 waves=oceanWaves();
+      vec3 sea=water(waves,d,eye);
+      #include <tidal/dock-contact>
+      gl_FragColor=vec4(sea,1.);
+      return;
+    }
 #endif
   }
 #ifdef GROUND_BAKE

@@ -1,4 +1,5 @@
 // Batch repeated components while retaining the original transforms.
+import { soviet } from '../faction.js'
 import * as T from 'three'
 import { base, cube, scene } from '../engine/kit.js'
 import { identifyPaint, stockGrades, stockList, stockNumber } from './calibration/finishes.js'
@@ -54,7 +55,8 @@ export function batch() {
       tint.r += family * 2 + (obj.userData.bush || 0) * 16
       const pose = obj.userData.pose || 0
       tint.g += pose * 2
-      if ((pose >= 32 && pose <= 37) || (pose >= 52 && pose <= 58)) mobile.push(i)
+      if ((pose >= 32 && pose <= 37) || (pose >= 52 && pose <= 58) || (soviet && (pose === 78 || pose === 79)))
+        mobile.push(i)
       tint.b += identifyPaint(obj, family) * 2
       m.setColorAt(i, tint)
     })
@@ -67,14 +69,7 @@ export function batch() {
       list.every(part => part.userData.pose >= 100) || (!m.userData.terrain && !!m.geometry.userData.liveIndices)
     m.userData.structures = list.every(part => {
       const id = part.userData.pose
-      return (
-        (id >= 41 && id <= 50) ||
-        (id >= 52 && id <= 58) ||
-        (id >= 60 && id <= 72) ||
-        id === 78 ||
-        id === 79 ||
-        (id >= 83 && id <= 87)
-      )
+      return (id >= 41 && id <= 50) || (id >= 52 && id <= 58) || (id >= 60 && id <= 75) || (id >= 78 && id <= 87)
     })
     const pose = list[0].userData.pose
     if (m.userData.structures && list.every(part => part.userData.pose === pose)) m.userData.structurePose = pose

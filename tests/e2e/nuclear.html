@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军三塔核电站 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:1448/1086;--size:85vh;--max:1200px">
+<header><h1>苏军三塔核电站</h1><div id="open"><a href="/?faction=soviet&amp;nuclear=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;nuclear">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
+<figure>
+<img id="view" alt="三塔核电站实景截图" src="nuclear/round-5.png">
+<img style="background:#fff" id="ref" alt="提供的三塔核电站参考图" src="nuclear/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="nuclear/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '搭建三座双层砖塔、中央绿盖和六条管道。塔口警示灯数量偏多，后塔离画面上缘太近。',
+  '调整取景，每个塔口保留两盏红灯。塔身偏瘦，塔脚混凝土偏亮。',
+  '加宽塔腰，降低进风口和支脚的亮度，补上地台分缝。',
+  '连接后塔地台，增加绿盖外圈的金属扣件和管座。',
+  '补齐其余管座，调整砖面明暗。塔脚间距、管道弧度和砖色仍有差别。',
+  '核电站位于车队旁。移开遮住左塔的树，三处蒸汽分别从塔口升起。',
+]
+</script>
+<script src="review.js"></script>
+</html>

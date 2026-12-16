@@ -1,6 +1,7 @@
+import { crown as leafCrown } from './canopy.js'
 // The trees north of the barracks cast shadows across the paving. Each
 // crown is an arrangement of leaf clusters with an independent branch frame.
-import { PI, ball, base, beam, createRandom, ground, group, part, vec } from '../../engine/kit.js'
+import { PI, base, beam, createRandom, ground, group, part, vec } from '../../engine/kit.js'
 import { cluster, shrub } from '../layout.js'
 {
   const rand = createRandom(417)
@@ -21,7 +22,7 @@ import { cluster, shrub } from '../layout.js'
       beam(tree, bark, start, q, 1.35)
       const size = w * (0.47 + rand() * 0.28) * (1 - 0.27 * t)
       const material = crownColors[(i + Math.floor(rand() * 3)) % 4]
-      const core = part(tree, ball, material, q.x, q.y, q.z, size * 0.84, size * 0.76, size * 0.78)
+      const core = leafCrown(tree, material, q.x, q.y, q.z, size * 0.84, size * 0.76, size * 0.78)
       core.rotation.y = k
       for (let j = 0; j < 2; j++) {
         const layer = part(tree, fronds, material, q.x, q.y - size * 0.16, q.z, size, size * 0.89, size)

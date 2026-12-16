@@ -1,6 +1,7 @@
+import { crown as leafCrown } from './canopy.js'
 // Continue the shelter belt around the west of the island. The lane
 // remains open between the mature trees and the shorter dune scrub.
-import { PI, R, ball, base, beam, ground, group, part, vec } from '../../engine/kit.js'
+import { PI, R, base, beam, ground, group, part, vec } from '../../engine/kit.js'
 import { cluster, shrub } from '../layout.js'
 {
   let state = 373518
@@ -19,11 +20,12 @@ import { cluster, shrub } from '../layout.js'
       const c = foliage[Math.floor(draw() * foliage.length)]
       const w = 9 + draw() * 19
       const h = w * (0.62 + draw() * 0.74)
-      part(base, ball, c, p.x, h * 0.31 - 3, p.z, 0.71 * w, h * 0.66, w * 0.78)
+      leafCrown(base, c, p.x, h * 0.31 - 3, p.z, 0.71 * w, h * 0.66, w * 0.78)
       part(base, leaves, c, p.x, -1, p.z, w, h, w).rotation.y = a
       if (draw() > 0.16) continue
       const tree = group(x, z, a),
         height = 47 + draw() * 58
+      tree.userData.headlandTree = true
       const fork = vec(13 * draw() - 5, height * 0.56, 5 - 9 * draw())
       beam(tree, 0x53432f, vec(0, -3, 0), fork, 3.8)
       for (let j = 0; j < 7; j++) {
@@ -32,7 +34,7 @@ import { cluster, shrub } from '../layout.js'
         const tip = vec(Math.cos(yaw) * w1, height * (0.68 + (0.26 * j) / 6), Math.sin(yaw) * w1)
         beam(tree, 0x574833, fork, tip, 1.96)
         const tone = foliage[Math.floor(draw() * foliage.length)]
-        part(tree, ball, tone, tip.x, tip.y, tip.z, w1 * 0.85, w1 * 0.68, w1 * 0.87)
+        leafCrown(tree, tone, tip.x, tip.y, tip.z, w1 * 0.85, w1 * 0.68, w1 * 0.87)
         part(tree, shrub, tone, tip.x, tip.y - 0.38 * w1, tip.z, w1, w1, w1).rotation.y = yaw
       }
     }

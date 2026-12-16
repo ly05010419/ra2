@@ -28,7 +28,6 @@ import { foliageMesh } from '../layout.js'
   const jade = [0x656532, 0x7d7a43, 0x515326, 0x544f23]
   const tips = [[], [], [], []]
   function clump(u, v, radius, n) {
-    if (soviet && u > 683 && u < 1176 && v > 7 && v < 463) return
     const center = ground(u - v, (u + v) * 0.5)
     for (let i = 0; i < n; i++) {
       const k = rand() * 6.28,
@@ -50,6 +49,7 @@ import { foliageMesh } from '../layout.js'
     [1446, -121, 580],
     [410, 79, 488],
   ]) {
+    if (soviet && (u === 1093 || u === 1199 || u === 1200)) continue
     const n = Math.floor((b - a) * 0.15)
     for (let i = 0; i < n; i++) {
       let t = a + rand() * (b - a)

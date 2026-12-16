@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军兵营 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:935/1681;--size:38vh;--max:500px">
+<header><h1>苏军兵营</h1><div id="open"><a href="/?faction=soviet&amp;barracks=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;barracks">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
+<figure style="max-width:min(100%, 41vh);margin:12px auto">
+<img id="view" alt="兵营实景截图" src="barracks/round-5.png">
+<img style="background:#fff" id="ref" alt="提供的兵营参考图" src="barracks/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="barracks/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '重做雕像、军大衣和四面带徽记的基座。面部偏暗，衣摆的开缝偏宽。',
+  '收窄衣摆开缝，调整雕像和基座的相对高度。左肩高光偏亮，钢板接缝不够清楚。',
+  '压低钢板反光，补充基座转角的支撑和螺栓。军靴前端过方，部分铆钉没有贴实。',
+  '重做鞋头弧面和脚背钢片，修正台面螺栓，检查基座和两脚的接合。',
+  '调整眉骨、下颌和金属表面的磨损。雕像面部、手势和铆钉排列与原图仍有差异。',
+  '雕像兵营位于原来的兵营地块，保留了周围的道路和场地。',
+]
+</script>
+<script src="review.js"></script>
+</html>

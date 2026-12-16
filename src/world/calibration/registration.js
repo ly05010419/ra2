@@ -3,6 +3,27 @@ import { soviet } from '../../faction.js'
 // emitted by the diagnostic pass; render material and reference stay separate.
 import { R, S, base, ground, vec } from '../../engine/kit.js'
 import { terrain } from '../layout.js'
+import { foundationScale } from '../buildings/footprints.js'
+
+// Allied halls, roofs and loading aprons are separate root groups. Scale each
+// set about its surveyed foundation centre to keep pipes and seams together.
+const fits = new Map()
+function foundation(ids, code, width, depth, x, z) {
+  const fit = { pivot: vec(x, 0, z), scale: foundationScale(code, width, depth) }
+  for (const id of ids) fits.set(id, fit)
+}
+foundation([40, 41, 42, 43], 'GACNST', 323, 330, -247, 231)
+foundation([44, 45, 46, 47], 'GAWEAP', 373, 230, -115, -212)
+foundation([48], 'GAPOWR', 137, 146, -122, 605)
+foundation([50], 'GAPOWR', 136, 145, 331, 651)
+foundation([65, 66, 67, 78], 'GAREFN', 308, 224, -707, -212)
+foundation([79], 'GAPILE', 234, 153, -741, 198)
+
+export function fitPoint(id, point) {
+  const fit = fits.get(id)
+  if (fit) point.sub(fit.pivot).multiplyScalar(fit.scale).add(fit.pivot)
+  return point
+}
 function registerAssemblies() {
   const assets = {
     '装配厂 · 地台': 40,
@@ -54,6 +75,14 @@ function registerAssemblies() {
       if (q.isMesh) q.userData.pose = id
     })
     adjustAssembly(o, id)
+    if (o.userData.crown) continue
+    if (id >= 83 && id <= 87) {
+      // These circular pads are modelled with a radius of 49.
+      o.scale.multiplyScalar(foundationScale('NASAM', 98 * o.scale.x, 98 * o.scale.z))
+    } else if (fits.has(id)) {
+      fitPoint(id, o.position)
+      o.scale.multiplyScalar(fits.get(id).scale)
+    }
   }
 }
 function adjustAssembly(o, id) {
@@ -88,9 +117,9 @@ export const assemblyPoses = {
   67: [717, 273, 0.77, -0.52, 1.0030546, 0.9869013, 0.014],
   78: [686, 252, 3.44, -1.99, 1.0176, 1.0039187, 0.0506],
   79: [333, 397, -1.32, 1.44, 0.9968, 1.0004, -0.0009],
-  52: [911, 831, 0.05, 6.28, 0.983, 0.9401, -0.0661],
-  53: [1144, 714, 0.86, 7.3, 0.9605, 0.9366, -0.0123],
-  54: [1380, 594.5, -1.87, 4.82, 1.0041, 0.9255, -0.0523],
+  52: [911, 831, 0.05, 6.28, 1, 1, -0.0661],
+  53: [1144, 714, 0.86, 7.3, 1, 1, -0.0123],
+  54: [1380, 594.5, -1.87, 4.82, 1, 1, -0.0523],
   55: [977, 746, -1.52, -0.71, 1.0364, 0.9808, -0.0099],
   56: [1208.5, 628, -2.97, 0.52, 1.0436, 0.9875, -0.0568],
   57: [784.5, 174.5, -4.5, 2.32, 0.9823, 0.9226, 0.028],

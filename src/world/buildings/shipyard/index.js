@@ -1,3 +1,4 @@
+import { foundationScale } from '../footprints.js'
 import { PI, beam, box, sides, tube, vec } from '../../../engine/kit.js'
 import { local, lathe } from '../utilities/shared.js'
 import { assembly } from '../assembly.js'
@@ -205,7 +206,7 @@ function turntable(g) {
 }
 
 assembly(72, '盟军船厂', 1964, 330, PI / 4, g => {
-  g.scale.setScalar(0.49)
+  g.scale.setScalar(foundationScale('GAYARD', 509, 560))
   g.userData.moorings = []
   turntable(g)
   for (const [x, z, yaw, service, vents] of [

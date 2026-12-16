@@ -125,7 +125,7 @@ export function makeUnitCasters() {
   // Include the fitted hull dimensions and the full swing of infantry
   // animation in the conservative broad phase for shadow texture lookups.
   casters.userData.bounds = Array.from(bounds, ([pose, box]) => ({
-    index: pose >= 52 ? pose - 52 : pose - 32 + 7,
+    index: pose >= 78 ? pose - 78 + 13 : pose >= 52 ? pose - 52 : pose - 32 + 7,
     box: box.expandByScalar(pose >= 52 ? 48 : 14),
   }))
   return casters

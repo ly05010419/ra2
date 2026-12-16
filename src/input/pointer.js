@@ -25,7 +25,7 @@ export function gestureMode(button, altKey, modelView) {
   return 'select'
 }
 
-export function createPointerInput({ canvas, rig, tactics, reveal }) {
+export function createPointerInput({ canvas, rig, tactics, reveal, inspectOnly = () => false }) {
   let drag = null
 
   for (const event of TRACED_EVENTS) window.addEventListener(event, e => inputTrace.pointer(e, drag), true)
@@ -44,7 +44,7 @@ export function createPointerInput({ canvas, rig, tactics, reveal }) {
     }
     reveal()
     const point = { x: e.clientX, y: e.clientY }
-    const mode = gestureMode(e.button, e.altKey, rig.state.model)
+    const mode = inspectOnly() && e.button !== 1 ? 'rotate' : gestureMode(e.button, e.altKey, rig.state.model)
     drag = {
       start: point,
       last: point,

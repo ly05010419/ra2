@@ -22,7 +22,7 @@
  uniform highp float time;
  uniform vec4 spectrum[12];
  uniform bool excludeMoving;
- uniform mat4 unitMotion[13];
+ uniform mat4 unitMotion[#include <tidal/motion-count>];
  uniform vec4 strides[6];
  #include <tidal/noise>#include <tidal/ocean-field>#include <tidal/swell>
  // All flag colors and badges use the same local displacement.
@@ -67,8 +67,8 @@
   p+=weight*(bend*gust+ripple*flutter);
  }
  void moveUnit(inout vec3 p,inout vec3 n,float id){
-  if(id>=52.&&id<=58.){
-   mat4 motion=unitMotion[int(id)-52];
+  if(#include <tidal/rigid-pose>){
+   mat4 motion=unitMotion[#include <tidal/rigid-slot>];
    if(motion[3][3]>0.){
     p=(motion*vec4(p,1.)).xyz;
     n=mat3(motion)*n;
@@ -144,7 +144,7 @@
   // Local coordinates come directly from the unit concrete box.
   localStation=slab?vec3(position.x+.5,stock.y-31.,position.z+.5):vec3(0.);
   if(sheetID==-1.)localStation=vec3(position.x,0.,position.z);
-  if(excludeMoving&&((poseId>=32.&&poseId<=37.)||(poseId>=52.&&poseId<=58.))){
+  if(excludeMoving&&((poseId>=32.&&poseId<=37.)||(poseId>=52.&&poseId<=58.)#include <tidal/vessel-shadow>)){
    gl_Position=vec4(2.,2.,2.,1.);return;
   }
   if(poseId>=40.&&poseId<=87.)dimension(wp,wn,int(poseId),localStation);

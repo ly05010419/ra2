@@ -1,4 +1,4 @@
-// Procedural lookup textures: lattice noise, lobe ramps and wave cells.
+// Procedural lookup textures: lattice noise and lobe ramps.
 import * as T from 'three'
 // Repeat a tile of random lattice values for live material noise. Filtering
 // at the smoothed lattice coordinate replaces four hashes per noise sample.
@@ -28,22 +28,3 @@ export const lobeRamp = new T.DataTexture(
 )
 lobeRamp.minFilter = lobeRamp.magFilter = T.LinearFilter
 lobeRamp.needsUpdate = true
-export function makeWaveCells(noise) {
-  const { data, width } = noise.image
-  const corners = new Uint8Array(data.length * 4)
-  for (let y = 0; y < width; y++) {
-    const row = y * width,
-      nextRow = ((y + 1) % width) * width
-    for (let x = 0; x < width; x++) {
-      const nextX = (x + 1) % width,
-        i = 4 * (row + x)
-      corners[i] = data[row + x]
-      corners[i + 1] = data[row + nextX]
-      corners[i + 2] = data[nextRow + x]
-      corners[i + 3] = data[nextRow + nextX]
-    }
-  }
-  const texture = new T.DataTexture(corners, width, width)
-  texture.needsUpdate = true
-  return texture
-}

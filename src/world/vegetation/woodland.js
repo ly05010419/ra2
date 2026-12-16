@@ -1,3 +1,4 @@
+import { crown as leafCrown } from './canopy.js'
 // Woodland and the grass below the northern track. A separate seed keeps
 // the existing planting order and all other scene details unchanged.
 import * as T from 'three'
@@ -369,7 +370,7 @@ import { foliageIndices, foliageMesh, shrub } from '../layout.js'
       const tip = axis(0.48 + 0.48 * k).add(polar(a, w * (0.48 + 0.38 * rand()) * (1 - 0.52 * k)))
       const radius = w * (0.46 + 0.22 * rand())
       branch(g, root, tip, 1.26)
-      part(g, ball, 0x242c18, tip.x, tip.y, tip.z, radius * 0.7, radius * 0.56, radius * 0.68)
+      leafCrown(g, 0x242c18, tip.x, tip.y, tip.z, radius * 0.7, radius * 0.56, radius * 0.68)
       leaves(g, tip, radius, radius * 0.88, 1, light)
     }
   }
@@ -466,9 +467,18 @@ import { foliageIndices, foliageMesh, shrub } from '../layout.js'
     }
   }
   palmBed()
+  // The oil pad replaces the hedge. This pass has its own seed.
+  const oil = base.getObjectByName('科技钻油井')
+  if (oil) {
+    for (const plant of [...base.children]) {
+      if (!plant.isMesh || !grass.has(plant.material.color.getHex())) continue
+      const { x, z } = plant.position
+      if (Math.abs(x - oil.position.x) < 79 && Math.abs(z - oil.position.z) < 79) base.remove(plant)
+    }
+  }
   // A low hedge between aprons. Keep the roots clear of the steps,
   // with young shoots on the sunny side of the planting bed.
-  {
+  if (!oil) {
     const saved = seed
     seed = 41773
     for (const [u, v, w, h, young] of [

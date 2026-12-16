@@ -1,4 +1,4 @@
-import { ball, box, createRandom, part, PI, sides, tube } from '../../engine/kit.js'
+import { box, createRandom, PI, sides, tube } from '../../engine/kit.js'
 import { local } from '../buildings/utilities/shared.js'
 import { assembly, bevel, coal, iron } from './parts.js'
 
@@ -80,19 +80,7 @@ function cargo(g, c) {
 }
 function supply(g) {
   g.scale.setScalar(0.94)
-  // Low road surface, level with the existing pavement.
-  bevel(g, 0xab9280, 0, 0.4, -14, 682, 0.68, 744, 682, 744, 42)
   const random = createRandom(171)
-  const gravel = [0xb19e88, 0x907b66, 0xe3ceae, 0x65594c]
-  for (let i = 0; i < 1650; i++) {
-    const s = i % 2 === 0 ? -1 : 1
-    const a = 155 + random() ** 2 * 76,
-      b = random() * 424 - 212
-    const x = i % 4 < 2 ? a * s + 12 * s : b,
-      z = i % 4 < 2 ? b : a * s
-    const r = 0.32 + random() ** 4 * 1.75
-    part(g, ball, gravel[Math.floor(random() * 4)], x, 1.08, z, r, 0.57 * r, r * 0.74).rotation.y = random() * PI
-  }
   for (const [x, z, yaw, large] of [
     [37, -354, -0.05, false],
     [-303, -39, PI / 2, false],
@@ -104,7 +92,6 @@ function supply(g) {
     truck.scale.setScalar(0.91)
     lorry(truck, large)
   }
-  for (let i = 0; i < 19; i++) box(g, 0xbfb1a0, -317 + 35 * i, 1.4, -383, 34.4, 3.4, 8)
   for (const [x, z] of [
     [-96, -366],
     [-78, -364],

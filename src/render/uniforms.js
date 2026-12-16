@@ -1,5 +1,6 @@
 // Uniform values shared by every lighting pass: time, sun, climate,
 // calibrated coating response and the animated unit transforms.
+import { soviet } from '../faction.js'
 import climateData from '../data/climate.json'
 import skySpectrum from '../data/sky-spectrum.json'
 import * as T from 'three'
@@ -23,8 +24,10 @@ export const coating = {
     -0.002,
   ]),
 }
-export const unitMotion = { value: Array.from({ length: 13 }, () => new T.Matrix4()) }
+export const unitMotion = { value: Array.from({ length: soviet ? 15 : 13 }, () => new T.Matrix4()) }
 export const strides = { value: Array.from({ length: 6 }, () => new T.Vector4()) }
 export const terrainLightReady = { value: false }
 export const coastFieldReady = { value: false }
 export const excludeMoving = { value: false }
+
+export const isolateModel = { value: false }

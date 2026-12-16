@@ -29,16 +29,16 @@ footer{color:#b6c8dc;font-size:14px}
 <main>
 <header><h1>盟军船厂</h1><a id="open" href="/?dock">旋转查看模型 ↗</a></header>
 <nav aria-label="评审轮次">
-<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button>
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>当前</button>
 </nav>
 <p aria-live="polite"></p>
 <figure>
-<img id="view" alt="船厂实景截图" src="shipyard/round-5.png">
+<img id="view" alt="船厂实景截图" src="shipyard/closeup.png">
 <img id="ref" alt="提供的船厂参考图" src="shipyard/reference.png">
 <b>参考图</b><b>3D 实景</b><i></i>
 <input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
 </figure>
-<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="shipyard/round-5.png">查看截图</a></footer>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="shipyard/closeup.png">查看截图</a></footer>
 </main>
 <script>
 const notes = [
@@ -46,18 +46,19 @@ const notes = [
   '调整塔高和拉索，补上滑轮、检修平台和小艇。塔顶高光太亮，拱架内侧偏暗。',
   '压低金属高光，补上塔脚水线、倒影和浪花。海面波纹过密，远处反光明显。',
   '补充塔脚管线、拱架铆钉和吊臂末端，切换到实时画质检查。海面深浅交界仍然明显。',
-  '柔化海面过渡，调整卷扬机和拉索位置，收短吊臂让三爪完整入镜。海浪、反光和局部构件仍与原图有差异。'
+  '柔化海面过渡，调整卷扬机和拉索位置，收短吊臂让三爪完整入镜。海浪、反光和局部构件仍与原图有差异。',
+  '盟军和苏军的整片海域都采用深蓝色细浪，岸边和船厂塔脚保留少量浪花。'
 ]
 const buttons = document.querySelectorAll('button')
 function show(index){
-  const file='shipyard/round-'+(index+1)+'.png'
+  const file=index===5?'shipyard/closeup.png':'shipyard/round-'+(index+1)+'.png'
   document.querySelector('#view').src=file
   document.querySelector('#full').href=file
   document.querySelector('p').textContent=notes[index]
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
 }
 buttons.forEach((button,index)=>button.onclick=()=>show(index))
-show(4)
+show(5)
 const slider=document.querySelector('input'),stage=document.querySelector('figure')
 const [left,right]=stage.querySelectorAll('b')
 slider.oninput=()=>{

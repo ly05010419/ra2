@@ -2,13 +2,15 @@
 // comes from chassis.js; the upper works and trim are assembled here.
 import * as T from 'three'
 import { PI, box, group, part, tube, vec } from '../../engine/kit.js'
+import { tankScale } from './scale.js'
 import { proceduralVehicle } from './chassis.js'
 ;(() => {
   // Parking pose of each vehicle: position, yaw, then length / height / width scales.
+  const standard = tankScale(85.45)
   const poses = [
-    [911, 831, -0.026, 1.076, 0.977, 1.04],
-    [1144, 714, 0.106, 1.155, 0.973, 1.05],
-    [1380, 594.5, 0.05, 1.118, 0.985, 1.068],
+    [911, 831, -0.026, standard, standard, standard],
+    [1144, 714, 0.106, standard, standard, standard],
+    [1380, 594.5, 0.05, standard, standard, standard],
     [977, 746, 0.071, 1.09, 0.995, 1.053],
     [1208.5, 628, -0.124, 1.064, 1.023, 1.06],
     [784.5, 174.5, PI / 2 - 0.018, 1.036, 0.947, 0.976],

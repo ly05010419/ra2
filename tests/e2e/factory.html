@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军战车工厂 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:1418/1200;--size:78vh;--max:1064px">
+<header><h1>苏军战车工厂</h1><div id="open"><a href="/?faction=soviet&amp;factory=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;factory">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
+<figure>
+<img id="view" alt="战车工厂实景截图" src="factory/round-5.png">
+<img style="background:#fafafa" id="ref" alt="提供的战车工厂参考图" src="factory/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="factory/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '先对照金顶塔楼、拱形车间和大门的比例。三组红色底座偏左，金属表面的明暗偏平。',
+  '调整底座位置，补充管道和屋檐之间的接触阴影。侧面能看到一根回流管悬空。',
+  '增加锅炉灯、门框侧撑和管接头。回流管下端仍然伸出支座，百叶罩下缘被屋顶遮住。',
+  '加宽锅炉支座，抬高机组和百叶罩。机柱正面的红色面板被深色框架挡住了。',
+  '调整红色面板和铆钉，补上门侧基座，细化金属高光。局部管线、反光和底座轮廓仍与原图有差异。',
+  '战车工厂在苏军基地中的近景。保留了原来的出车方向，画面左下方是附近的运输车。'
+]
+</script>
+<script src="review.js"></script>
+</html>

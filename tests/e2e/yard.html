@@ -2,59 +2,31 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>苏军建造厂 · 原图对照</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;color:#fffbef;background:#181917;font:15px/1.5 system-ui,sans-serif}
-main{width:min(94vw,115vh,1160px);margin:4vh auto}
-header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(20px,3vw,30px);margin:0;letter-spacing:.04em}
-nav{gap:4px}
-button,a{font:inherit;cursor:pointer;color:inherit;padding:.45em 1em;text-decoration:none;background:#30322e;border:1px solid #494b44;border-radius:4px}
-button[aria-pressed=true]{background:#92342a;border-color:#c06952}
-button:hover,a:hover{color:#fff3b7;border-color:#e4bb6a}
-figure{margin:18px 0;position:relative;overflow:hidden;aspect-ratio:654/395;--split:42%;background:#272824}
-img{position:absolute;width:100%;height:100%;object-fit:cover}
-#ref{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
-i{position:absolute;left:var(--split);height:100%;width:2px;background:#ffe3a3;transform:translateX(-1px)}
-i:after{position:absolute;top:50%;left:50%;content:'◂  ▸';white-space:pre;transform:translate(-50%,-50%);background:#ffe3a3;color:#31271f;font:20px/42px system-ui;width:42px;text-align:center;border-radius:50%}
-input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
-figure:focus-within{outline:2px solid #ffe3a3}
-b{position:absolute;bottom:10px;padding:.3em .8em;border-radius:3px;background:#13120fca;font-size:13px;font-weight:500}
-b:first-of-type{left:10px} b:last-of-type{right:10px}
-footer{color:#c7c4b8;font-size:14px}
-</style>
-<main>
-<header><h1>苏军建造厂</h1>
-<nav aria-label="观察角度"><button id="front" aria-pressed="false">正面</button><button id="side" aria-pressed="true">侧前方</button></nav>
-</header>
+<title>苏军建造厂 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:1363/1154;--size:79vh;--max:1064px">
+<header><h1>苏军建造厂</h1><div id="open"><a href="/?faction=soviet&amp;yard=front">正面 ↗</a> <a href="/?faction=soviet&amp;yard=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;yard">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
 <figure>
-<img id="view" alt="3D 场景实拍" src="current/soviet-yard.png">
-<img id="ref" alt="提供的参考图" src="../../2.png">
+<img id="view" alt="建造厂实景截图" src="yard/round-5.png">
+<img style="background:#fff" id="ref" alt="提供的建造厂参考图" src="yard/reference.png">
 <b>参考图</b><b>3D 实景</b><i></i>
 <input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
 </figure>
-<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="open" href="/?faction=soviet&amp;yard&amp;quality">旋转查看模型 ↗</a></footer>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="yard/round-5.png">查看截图</a></footer>
 </main>
 <script>
-const slider=document.querySelector('input'),stage=document.querySelector('figure')
-const [left,right]=stage.querySelectorAll('b')
-function split(){
-  stage.style.setProperty('--split',slider.value+'%')
-  left.hidden=slider.valueAsNumber<16
-  right.hidden=slider.valueAsNumber>84
-}
-slider.oninput=split
-for(const button of document.querySelectorAll('button')){
-  button.onclick=()=>{
-    const front=button.id==='front'
-    for(const choice of document.querySelectorAll('button'))choice.setAttribute('aria-pressed',String(choice===button))
-    stage.style.aspectRatio=front?'582/394':'654/395'
-    document.querySelector('#ref').src=front?'../../1.png':'../../2.png'
-    document.querySelector('#view').src=front?'current/soviet-yard-front.png':'current/soviet-yard.png'
-    document.querySelector('#open').href='/?faction=soviet&yard='+(front?'front':'')+'&quality'
-  }
-}
-if(location.protocol==='file:')document.querySelector('#open').hidden=true
+const notes = [
+  '调整主光和金顶高光，检查砖墙、机械臂和装卸框的层次。',
+  '按行错开砖墙，增加砖边倒角和红漆磨损，调整金属罐反光。',
+  '加深门檐和支架下方的阴影，让金属边缘受光。',
+  '调整抓钳、关节和屋顶通风口的轮廓。',
+  '补齐紧固件和底座细节。砖面磨损和金属反光会随视角有所不同。',
+  '建造厂旁的物资场与战车工厂、停车区共用连续铺装。',
+]
 </script>
+<script src="review.js"></script>
 </html>

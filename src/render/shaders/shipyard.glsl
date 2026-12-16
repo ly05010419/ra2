@@ -59,28 +59,18 @@ vec3 shipyardSurface(vec3 normal,vec3 eye){
   return c;
 }
 
-// In the sheltered water, reflect the sky and the nearest caisson.
-// Work in the same frame as the model so that the tide line stays fixed.
+// The four feet cast reflections and break the surrounding waves.
 uniform vec2 moorings[4];
-vec3 dockWater(vec3 ocean,vec3 eye,float shore){
+vec3 dockContact(vec3 sea,vec3 eye,vec2 waves){
   vec2 q=(yardFrame*vec4(wp,1.)).xz;
   float distanceToDock=length(q);
-  if(distanceToDock>1580.)return ocean;
-  vec2 flow=vec2(.57,.33)*time;
-  vec2 w=mat2(.86,.51,-.51,.86)*q;
-  float swell=fb(w*vec2(.014,.028)+flow*.23);
-  float chop=fb(w*vec2(.052,.109)+flow+swell*2.);
-  float ripple=fb(w*vec2(.32,.54)-flow+chop*3.);
-  float noise=.48*swell+.37*chop+.15*ripple-.5;
-  vec3 v=normalize(mat3(yardFrame)*eye);
-  vec3 sea=mix(vec3(.106,.177,.23),vec3(.33,.41,.485),smoothstep(.30,.70,1.-v.y-q.y*.000245));
-  sea+=vec3(.28,.29,.34)*noise+.036*(ocean-.5);
+  if(distanceToDock>600.)return sea;
+  float noise=waves.x,ripple=waves.y;
+  vec2 ray=normalize((mat3(yardFrame)*eye).xz);
   float dist=1000.,reflection=1000.;
-  vec2 ray=normalize(v.xz);
   for(int i=0;i<4;i++){
     vec2 d=q-moorings[i];
     dist=min(dist,length(d)-77.);
-
     float run=clamp(dot(ray,d),0.,270.);
     reflection=min(reflection,length(d-ray*run)-72.+run*.21);
   }
@@ -88,12 +78,5 @@ vec3 dockWater(vec3 ocean,vec3 eye,float shore){
   float dark=1.-smoothstep(-25.,45.,reflection+noise*300.);
   sea*=1.-.36*dark-.25*wake-.49*(1.-smoothstep(95.,205.,distanceToDock));
   sea+=wake*vec3(.5,.54,.56)*smoothstep(.57,.82,ripple+noise*.58);
-  // Looking into the sun from the island, the unbroken swell shines
-  // through the lee of the harbour. The transition follows the wave field.
-  float glare=smoothstep(.06,.31,-v.x);
-  float exposed=distanceToDock+noise*320.;
-  float blend=1.-smoothstep(mix(1055.,170.,glare),1400.,exposed);
-  blend*=1.-glare*.53*smoothstep(80.,600.,exposed);
-  blend*=smoothstep(1.,54.+glare*32.,-shore);
-  return mix(ocean,sea,blend);
+  return sea;
 }

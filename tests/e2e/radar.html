@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军双碟雷达站 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:1122/1402;--size:54vh;--max:720px">
+<header><h1>苏军双碟雷达站</h1><div id="open"><a href="/?faction=soviet&amp;radar=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;radar">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
+<figure>
+<img id="view" alt="双碟雷达站实景截图" src="radar/round-5.png">
+<img style="background:#fff" id="ref" alt="提供的双碟雷达站参考图" src="radar/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="radar/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '搭建主碟、副碟和六组支脚。主碟支杆角度偏了，盘面下半部的反光不够明显。',
+  '调整支杆角度和盘面反光。主碟背面的连接件穿过了金属内衬。',
+  '收回背部连接件，重做偏心内衬。盘面下半部过亮，支杆在碟面上的投影不清楚。',
+  '补上支杆投影，调整转座和支脚。基地近景中棕榈叶遮住了副碟。',
+  '调整雷达站朝向，修正副碟边缘和盘面明暗。金属反光、支脚和支杆投影仍与原图有差异。',
+  '雷达站位于战车工厂右侧的海岸空地，两面碟盘都可以完整看到。',
+]
+</script>
+<script src="review.js"></script>
+</html>

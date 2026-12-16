@@ -1,14 +1,34 @@
-# macOS / exFAT metadata
-._*
-.DS_Store
+# Default-deny new files. Admit project code, configuration and numerical tests.
+*
+!*/
+!/.gitignore
+!/.prettierignore
+!/.prettierrc.json
+!/.vercelignore
+!/eslint.config.js
+!/vite.config.js
+!/vitest.config.js
+!/index.html
+!/package.json
+!/package-lock.json
+!/src/**/*.js
+!/src/**/*.glsl
+!/src/data/*.json
+!/tools/**/*.mjs
+!/tests/**/*.js
+!/tests/**/*.html
+!/tests/**/*.css
+!/tests/e2e/baseline/state.json
+!/tests/perf/baseline.json
+!/tests/visual/*.baseline.json
 
+# Keep local-only folders and AppleDouble metadata out even under allowed paths.
 node_modules/
-dist/
-tests/visual/current/
-tests/visual/diff/
-tests/perf/*.local.json
-tests/e2e/current/
-tests/e2e/diff/
-coverage/
-.vercel
-.env*
+/dist/
+/coverage/
+/.vercel/
+/tests/visual/current/
+/tests/visual/diff/
+/tests/e2e/current/
+/tests/e2e/diff/
+._*

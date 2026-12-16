@@ -1,12 +1,11 @@
-// Orbit camera state: angle, pitch, zoom and ground focus, plus the letterboxed
-// viewport the 16:9 scene occupies inside the window.
+// Orbit camera and viewport. Wider screens reveal more terrain on both sides.
 import * as T from 'three'
 
 import { H, PI, W, vec } from '../engine/kit.js'
 import { homeFocus, homePitch, placeCamera } from './camera.js'
 export const HOME_ANGLE = PI / 4
-const MAX_PITCH = 1.48
-const MIN_DRAG_PITCH = 0.24
+const MAX_PITCH = T.MathUtils.degToRad(85)
+const MIN_PITCH = T.MathUtils.degToRad(15)
 const MIN_ZOOM = 0.85
 const MAX_ZOOM = 4
 const MAX_FOCUS_DISTANCE = 1550
@@ -14,25 +13,14 @@ const ORBIT_PER_PIXEL = 0.006
 const PITCH_PER_PIXEL = 0.005
 const ZOOM_PER_WHEEL_UNIT = 0.0015
 
-/**
- * Lowest pitch at which the top corners of the view still fall on the
- * finite island mesh, for a camera focused `focusDistance` from the origin.
- */
-export function minimumPitch(fov, focusDistance, zoom) {
-  const half = (fov * PI) / 360
-  const limit = 5100 - focusDistance
-  return half + Math.asin(Math.min(0.97, (624 * Math.cos(half) * Math.hypot(1, W / H)) / (zoom * limit)))
+/** Preserve the original framing on narrow windows. */
+export function sceneViewport(width, height) {
+  const h = Math.min(height, (width * H) / W)
+  return { x: 0, y: (height - h) / 2, w: width, h }
 }
 
-/** Largest 16:9 rectangle centred in a window of the given size. */
-export function letterbox(scale, width, height) {
-  const w = scale * W,
-    h = scale * H
-  return { x: (width - w) / 2, y: (height - h) / 2, w, h }
-}
-
-export const zoomStep = (zoom, deltaY) =>
-  T.MathUtils.clamp(zoom * Math.exp(-deltaY * ZOOM_PER_WHEEL_UNIT), MIN_ZOOM, MAX_ZOOM)
+export const zoomStep = (zoom, deltaY, limit = MAX_ZOOM) =>
+  T.MathUtils.clamp(zoom * Math.exp(-deltaY * ZOOM_PER_WHEEL_UNIT), MIN_ZOOM, limit)
 
 export function createCameraRig(camera, onChange) {
   const homeFov = camera.fov
@@ -42,34 +30,42 @@ export function createCameraRig(camera, onChange) {
     angle: HOME_ANGLE,
     pitch: homePitch,
     zoom: 1,
+    maxZoom: undefined,
     focus: homeFocus.clone(),
-    scale: 1,
   }
   const groundPlane = new T.Plane(vec(0, 1, 0), 0),
     ray = new T.Raycaster()
 
-  const viewport = () => letterbox(state.scale, innerWidth, innerHeight)
+  const viewport = () => sceneViewport(innerWidth, innerHeight)
   function pointInView(x, y) {
     const bounds = viewport()
     return x >= bounds.x && x <= bounds.x + bounds.w && y >= bounds.y && y <= bounds.y + bounds.h
   }
   function update() {
-    state.scale = Math.min(innerWidth / W, innerHeight / H)
+    const { w, h } = viewport()
+    camera.aspect = w / h
     state.focus.clampLength(0, MAX_FOCUS_DISTANCE)
-    // Keep the far side of the island inside the frustum on long-lens views.
-    camera.fov = Math.max(state.fov, 11 / state.zoom)
-    const lowest = minimumPitch(camera.fov, state.focus.length(), state.zoom)
-    state.pitch = T.MathUtils.clamp(state.pitch, lowest, MAX_PITCH)
+    state.pitch = T.MathUtils.clamp(state.pitch, MIN_PITCH, MAX_PITCH)
+    // Keep the top ray at least 3° below horizontal, including the wide
+    // refinery lens. The focus-plane scale stays fixed as the lens narrows.
+    const maxFov = 2 * (T.MathUtils.radToDeg(state.pitch) - 3)
+    camera.fov = Math.min(maxFov, Math.max(state.fov, 11 / state.zoom))
+    // Extend depth only when the top of the frame would clip the ocean.
+    const slope = Math.tan(T.MathUtils.degToRad(camera.fov / 2))
+    const height = state.focus.y + (624 * Math.sin(state.pitch)) / (state.zoom * slope)
+    const seaDepth = (height + 5) / (Math.sin(state.pitch) - slope * Math.cos(state.pitch))
+    camera.far = Math.max(12000, seaDepth)
     placeCamera(camera, state.focus, state.angle, state.pitch, state.zoom)
     onChange()
   }
   function groundAt(x, y) {
     if (!pointInView(x, y)) return null
-    const s = state.scale
-    ray.setFromCamera(new T.Vector2((2 * x - innerWidth) / (W * s), (innerHeight - 2 * y) / (H * s)), camera)
+    const { w, h } = viewport()
+    ray.setFromCamera(new T.Vector2((2 * x - innerWidth) / w, (innerHeight - 2 * y) / h), camera)
     return ray.ray.intersectPlane(groundPlane, new T.Vector3())
   }
   function reset() {
+    state.maxZoom = undefined
     state.fov = homeFov
     state.angle = HOME_ANGLE
     state.pitch = homePitch
@@ -79,7 +75,7 @@ export function createCameraRig(camera, onChange) {
   }
   function orbit(dx, dy) {
     state.angle -= dx * ORBIT_PER_PIXEL
-    state.pitch = T.MathUtils.clamp(state.pitch + dy * PITCH_PER_PIXEL, MIN_DRAG_PITCH, MAX_PITCH)
+    state.pitch += dy * PITCH_PER_PIXEL
     update()
   }
   // Keep the ground point under the cursor fixed while dragging.
@@ -94,7 +90,8 @@ export function createCameraRig(camera, onChange) {
   // Zoom towards the cursor: the ground point under it stays in place.
   function zoomAt(x, y, deltaY) {
     const a = groundAt(x, y)
-    state.zoom = zoomStep(state.zoom, deltaY)
+    // Long-lens building views start close to the ordinary base zoom limit.
+    state.zoom = zoomStep(state.zoom, deltaY, state.maxZoom ?? (state.fov < 6 ? 7 : MAX_ZOOM))
     update()
     const b = groundAt(x, y)
     if (a && b) {
@@ -118,7 +115,14 @@ export function createCameraRig(camera, onChange) {
   }
   // The fixed reference framing used by regression captures.
   function frameReference(offset) {
-    Object.assign(state, { model: false, fov: homeFov, angle: HOME_ANGLE + offset, pitch: homePitch, zoom: 1 })
+    Object.assign(state, {
+      model: false,
+      maxZoom: undefined,
+      fov: homeFov,
+      angle: HOME_ANGLE + offset,
+      pitch: homePitch,
+      zoom: 1,
+    })
     state.focus.copy(homeFocus)
     update()
   }

@@ -5,7 +5,7 @@ import { soviet } from '../../faction.js'
 import adjustments from '../../data/profile-adjustments.json'
 import * as T from 'three'
 import { base, ground } from '../../engine/kit.js'
-import { assemblyPoses } from './registration.js'
+import { assemblyPoses, fitPoint } from './registration.js'
 const origins = new Map()
 export const profileData = new Float32Array(256 * 16)
 export const profileMap = new T.DataTexture(profileData, 4, 256, T.RGBAFormat, T.FloatType)
@@ -34,9 +34,10 @@ const pivots = {
 }
 for (const [id, pose] of Object.entries(soviet ? {} : assemblyPoses)) {
   const [u, v, h] = pivots[id] || [pose[0], pose[1], Number(id) < 59 ? 57 : 74]
-  registerProfile(+id, ground(u + pose[2], v + pose[3]), h)
+  const pivot = fitPoint(+id, ground(u + pose[2], v + pose[3]).setY(h))
+  registerProfile(+id, pivot, pivot.y)
 }
-if (!soviet) registerProfile(40, ground(688, 576), 16)
+if (!soviet) registerProfile(40, fitPoint(40, ground(688, 576)), 16)
 let treeId = 100
 for (const g of base.children)
   if (g.userData.crown) {

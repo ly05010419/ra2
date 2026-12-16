@@ -15,6 +15,7 @@
       color: white;
       overflow: hidden;
       font: 14px system-ui;
+      cursor: url('/move.svg') 30 24, crosshair;
     }
     canvas,
     img {
@@ -24,10 +25,6 @@
       height: 100%;
       object-fit: contain;
       touch-action: none;
-      cursor: crosshair;
-    }
-    canvas:active {
-      cursor: crosshair;
     }
     nav {
       display: flex;
@@ -59,10 +56,22 @@
       font-weight: 600;
     }
     @media (max-height: 840px) {
-      #factions:has(#dock:not([hidden])) {
+      #factions {
         right: 50%;
         transform: translateX(50%);
       }
+    }
+    @media (max-width: 990px) {
+      #factions {
+        width: max-content;
+        flex-wrap: wrap;
+        justify-content: center;
+        right: 50%;
+        transform: translateX(50%);
+      }
+    }
+    #dock[hidden] + span {
+      display: none;
     }
     #factions a {
       display: flex;
@@ -96,6 +105,7 @@
       opacity: 0;
     }
     nav a {
+      cursor: pointer;
       text-decoration: none;
     }
     nav > * {
@@ -141,18 +151,55 @@
       border: 1px solid #b1faca;
       background: #9df2b529;
     }
-    .unit-marker,
+    .unit-marker {
+      position: absolute;
+      box-sizing: content-box;
+      transform: translate(-50%, -100%);
+      width: 44px;
+      height: 4px;
+      border: 1px solid #f3f5da;
+      background:
+        repeating-linear-gradient(to right, transparent 0 3px, #065013 3px 4px),
+        linear-gradient(#58e33d, #12b31d 50%, #138516);
+      box-shadow: 0 1px 2px #12180ccc;
+    }
+    .unit-marker.crew {
+      width: 20px;
+    }
+    .unit-marker.aircraft {
+      width: 68px;
+    }
+    #building-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #171410df;
+      color: #fff9e6;
+      border: 1px solid #c1bba17a;
+      padding: 2px 6px;
+      line-height: 16px;
+      font-size: 13px;
+      white-space: nowrap;
+      text-shadow: 1px 1px #000;
+      box-shadow: 0 1px 3px #0007;
+    }
+    #building-marker::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 13px);
+      transform: translateX(-50%) rotate(-24deg);
+      width: 96px;
+      height: 4px;
+      border: 1px solid #173811;
+      background: linear-gradient(#9afa6e, #35d23e 50%, #168e2c);
+      box-shadow: 0 1px 2px #0009;
+    }
     #move-marker {
       position: absolute;
       transform: translate(-50%, -50%);
-      border: 1.5px solid #95ecab;
-      border-radius: 50%;
-      box-shadow: 0 0 3px #162414;
-    }
-    #move-marker {
-      width: 24px;
-      height: 13px;
-      border: 2px solid #a9ffce;
+      width: 60px;
+      height: 48px;
+      background: url('/move.svg') center / contain no-repeat;
     }
     #controls {
       position: fixed;
@@ -266,6 +313,7 @@
   <canvas aria-label="海岸基地互动场景"></canvas>
   <div id="tactics" aria-hidden="true">
     <div id="selection-box" hidden></div>
+    <div id="building-marker" hidden></div>
     <div id="move-marker" hidden></div>
   </div>
   <div id="controls">右键单击移动 · 右键拖动旋转 · 左键选中或框选 · Shift 加选 · 中键平移</div>
@@ -297,11 +345,11 @@
     ><button id="turnR" title="向右旋转 45°（E）" aria-label="向右旋转 45 度">↷</button><span></span
     ><button id="pause">暂停</button><button id="home">复位</button><button id="full">全屏</button
     ><button id="inputLog">输入日志</button><button id="performanceToggle" title="显示或隐藏性能面板（P）">性能</button
-    ><button id="qualityToggle" title="切换固定 2560 × 1440 实时渲染和带超采样的原画质">2K 实时</button>
+    ><button id="qualityToggle" title="切换 1440p 实时渲染和带超采样的原画质">2K 实时</button>
   </nav>
   <nav id="factions" aria-label="阵营和视角">
-    <button id="dock" hidden aria-pressed="false" title="切换盟军船厂近景与基地全景">船厂</button
-    ><span hidden id="dock-divider"></span>
+    <button id="dock" hidden aria-pressed="false" title="切换船厂近景与基地全景">船厂</button>
+    <span></span>
     <a id="allies" href="./"
       ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6l8 3 3-4 3 4 8-3-2 5-6 2-3 6-3-6-6-2z" /></svg>盟军</a
     >

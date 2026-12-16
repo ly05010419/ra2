@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苏军能量球装置 · 五轮评审</title>
+<link rel="stylesheet" href="review.css">
+<main style="--aspect:1402/1122;--size:82vh;--max:1124px">
+<header><h1>苏军能量球装置</h1><div id="open"><a href="/?faction=soviet&amp;orb=studio&amp;quality">白底旋转 ↗</a> <a href="/?faction=soviet&amp;orb">基地近景 ↗</a></div></header>
+<nav aria-label="评审轮次">
+<button>第 1 轮</button><button>第 2 轮</button><button>第 3 轮</button><button>第 4 轮</button><button>第 5 轮</button><button>基地</button>
+</nav>
+<p aria-live="polite"></p>
+<figure>
+<img id="view" alt="能量球装置实景截图" src="orb/round-5.png">
+<img style="background:#fff" id="ref" alt="提供的能量球装置参考图" src="orb/reference.png">
+<b>参考图</b><b>3D 实景</b><i></i>
+<input type="range" min="0" max="100" value="42" aria-label="参考图所占比例">
+</figure>
+<footer><span>左右拖动分界线，或用方向键逐步对照</span><a id="full" href="orb/round-5.png">查看截图</a></footer>
+</main>
+<script>
+const notes = [
+  '搭建球体、机柜和两块带孔斜板。左柜朝向不对，球体偏小。',
+  '左柜增加竖向蓝灯和内侧百叶，加大球体，调整电光亮度。',
+  '让右柜双管绕回背板，增加柜角铆钉。侧面观察时球面电纹拉长。',
+  '让球面电纹随空间深度变化，调整反光和电弧亮度。',
+  '电弧加粗一倍，调整折点和机柜上的蓝光。高光位置和闪电形状会随视角与时间变化。',
+  '能量球装置位于基地西侧。移开前景树木，向空地内侧移动底座，露出两块斜板。',
+]
+</script>
+<script src="review.js"></script>
+</html>

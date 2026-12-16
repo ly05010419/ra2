@@ -1,3 +1,4 @@
+import { crown as leafCrown } from './vegetation/canopy.js'
 import { soviet } from '../faction.js'
 import mixtures from '../data/concrete-mixtures.json'
 import * as T from 'three'
@@ -146,8 +147,13 @@ part(terrain, earth, 0x858749, 0, -2, 0).rotation.x = -PI / 2
 export const aprons = [
   [412, 663, 84, 493, 7, 12, 0],
   [481, 663, -265, 26, 5, 8, 0],
-  [814, 1091, 121, 599, 8, 14, 1],
-  [814, 930, 26, 121, 3, 3, 1],
+  // Continue the factory grid all the way to the motor pool in the Soviet yard.
+  ...(soviet
+    ? [[814, 1201, 15, 599, 11, 17, 1]]
+    : [
+        [814, 1091, 121, 599, 8, 14, 1],
+        [814, 930, 26, 121, 3, 3, 1],
+      ]),
   [663, 814, 26, 87, 4, 2, 1],
   [814, 1201, -170, 15, 11, 5, 1],
   [1201, 1445, -133, 597, 7, 21, 2],
@@ -528,7 +534,7 @@ export const shrub = cluster(100, groveRandom)
       const size = w * (0.44 + random() * 0.23),
         tall = Math.min(size * 1.26, h * 0.27)
       const col = pick(leaves)
-      part(tree, ball, col, tip.x, tip.y, tip.z, size * 0.84, tall * 0.78, size * 0.77)
+      leafCrown(tree, col, tip.x, tip.y, tip.z, size * 0.84, tall * 0.78, size * 0.77)
       part(tree, shrub, col, tip.x, tip.y - tall * 0.3, tip.z, size, tall, size).rotation.y = a
       if (flower) {
         const bloom = pick([0xe5e5ad, 0xccc998, 0xb7bd8e])
@@ -548,8 +554,8 @@ export const shrub = cluster(100, groveRandom)
     }
   }
   for (const spec of [
-    [134, 699, 116, 22],
-    [172, 719, 48, 22],
+    soviet ? [4, 657, 116, 22] : [134, 699, 116, 22],
+    soviet ? [42, 707, 48, 22] : [172, 719, 48, 22],
     [96, 855, 86, 24],
     [613, 846, 65, 21],
     [515, 918, 106, 29],
@@ -560,7 +566,7 @@ export const shrub = cluster(100, groveRandom)
     [235, 1021, 62, 35, 0.73],
     [286, 1030, 52, 31, 0.7],
     [564, 1123, 81, 18],
-    [680, 1014, 77, 26],
+    soviet ? [587, 976, 77, 26] : [680, 1014, 77, 26],
     [740, 1070, 55, 33, 0.74],
     [713, 1151, 78, 27],
     [1023, 1090, 78, 32],
@@ -609,7 +615,6 @@ export const shrub = cluster(100, groveRandom)
   function paved(u, v) {
     const du = v + 0.5 * u,
       dv = v - 0.5 * u
-    if (soviet && du > 682 && du < 1175 && dv > 7 && dv < 463) return true
     if (du >= 663 && du <= 814 && dv >= -460 && dv <= 598) return true
     if (aprons.some(([a, b, c, d]) => du >= a && du <= b && dv >= c && dv <= d)) return true
     const track = 76 + 0.00011 * (u - 390) ** 2 + 0.00121 * Math.max(0, u - 704) ** 2
@@ -660,7 +665,7 @@ export const shrub = cluster(100, groveRandom)
         r = 9 + random() * 19,
         h = r * (0.55 + random() * 0.65)
       const c = pick(leaves)
-      const center = part(base, ball, c, p.x, 0, p.z, r * 0.76, h * 0.71, r * 0.76)
+      const center = leafCrown(base, c, p.x, 0, p.z, r * 0.76, h * 0.71, r * 0.76)
       const crown = part(base, shrub, c, p.x, -2, p.z, r, h, r)
       crown.rotation.y = random() * 2 * PI
       if (v > 468) center.userData.bush = crown.userData.bush = true

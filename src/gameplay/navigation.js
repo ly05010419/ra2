@@ -1,10 +1,9 @@
-// Ground navigation for units: shoreline clearance, obstacle tests and an
-// A* search over a 23-unit grid whose path is shortened by line of sight.
+// Shared grid search with line-of-sight smoothing for land and sea routes.
 import * as T from 'three'
 
 import { R, vec } from '../engine/kit.js'
 /** Signed distance (world units) from the mean shoreline; negative is in the sea. */
-export function shoreClearance(x, z) {
+export function shoreClearance(x, z, atSea = false) {
   // Mean shoreline. Navigation leaves a margin for the surf displacement.
   const e = (x - z) * R,
     s = (x + z) * R
@@ -14,15 +13,16 @@ export function shoreClearance(x, z) {
     Math.min((s - 0.32 * e + 529) * 0.952, (s - 1.3 * e + 1416) * 0.61),
     (s - 1.07 * e + 1146) * 0.683,
   )
-  const headland = Math.min(
-    north,
-    Math.max(bluff, Math.min(bay, (s - 0.48 * e + 727) * 0.902, (s - 1.96 * e + 1646) * 0.455)),
-  )
+  // The rocky point is a union in ocean-field.glsl. Ground traffic also
+  // avoids the tip, leaving a strip that neither kind of unit can enter.
+  const cove = Math.min(bay, (s - 0.48 * e + 727) * 0.902)
+  const point = (s - 1.96 * e + 1646) * 0.455
+  const headland = Math.min(north, Math.max(bluff, atSea ? Math.max(cove, point) : Math.min(cove, point)))
   const spit = Math.max(
     Math.min((1842 - 1.05 * e - s) * 0.69, (2733 - 1.98 * e - s) * 0.45, (1075 - 0.13 * e - s) * 0.992),
     (1947 - 1.34 * e - s) * 0.598,
   )
-  return Math.min(headland, spit, 1180 - e, 1750 - Math.abs(s), 1700 + e)
+  return Math.min(headland, spit + (atSea ? 32 : 0), 1180 - e, 1750 - Math.abs(s), 1700 + e)
 }
 
 /**
@@ -43,10 +43,35 @@ export function createNavigator(obstacles, walls) {
       const t = T.MathUtils.clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1)
       if (Math.hypot(x - a.x - t * dx, z - a.z - t * dz) < radius + 12) return false
     }
-    return !parking.some(
-      ({ position, radius: other }) => Math.hypot(x - position.x, z - position.z) < radius + other + 7,
-    )
+    return unoccupied(x, z, radius, parking)
   }
+  return paths(passable, 23, 161, 3300)
+}
+
+function unoccupied(x, z, radius, parking) {
+  return !parking.some(({ position, radius: other }) => Math.hypot(x - position.x, z - position.z) < radius + other + 7)
+}
+
+export function createSeaNavigator(dock) {
+  // Leave a connected channel around the far corners of the island.
+  const extent = 2800,
+    step = 32
+  const side = 2 * Math.ceil(extent / step) + 1
+  const local = vec()
+  const toDock = dock.matrixWorld.clone().invert()
+  // Include the corner pillars and deck rim. The crane extends above the water.
+  const halfDeck = 332 * dock.scale.x
+  function passable(x, z, radius, parking = []) {
+    if (Math.hypot(x, z) + radius > extent || shoreClearance(x, z, true) > -radius - 30) return false
+    local.set(x, 0, z).applyMatrix4(toDock).multiply(dock.scale)
+    const dx = Math.max(0, Math.abs(local.x) - halfDeck)
+    const dz = Math.max(0, Math.abs(local.z) - halfDeck)
+    return Math.hypot(dx, dz) >= radius + 6 && unoccupied(x, z, radius, parking)
+  }
+  return paths(passable, step, side, side * side)
+}
+
+function paths(passable, step, side, limit) {
   function clearLine(a, b, radius, parking) {
     const count = Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / 10)
     for (let i = 1; i <= count; i++) {
@@ -57,9 +82,7 @@ export function createNavigator(obstacles, walls) {
   }
   function findRoute(start, goal, radius, parking) {
     if (clearLine(start, goal, radius, parking)) return [goal]
-    const step = 23,
-      side = 161,
-      half = (side - 1) / 2
+    const half = (side - 1) / 2
     const cell = p => Math.round(p.x / step) + half + (Math.round(p.z / step) + half) * side
     const point = key => vec(((key % side) - half) * step, 0, (Math.floor(key / side) - half) * step)
     const source = cell(start),
@@ -84,7 +107,7 @@ export function createNavigator(obstacles, walls) {
       [1, 1],
     ]
     let visited = 0
-    while (open.size && visited++ < 3300) {
+    while (open.size && visited++ < limit) {
       let key,
         best = Infinity
       for (const [candidate, score] of open) {

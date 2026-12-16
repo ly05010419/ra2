@@ -172,6 +172,7 @@ for (const [u, v, w, h] of [
   [831, 598, 9, 10],
   [1200, 599, 11, 12],
 ]) {
+  if (soviet && v < 597) continue
   for (let i = 0; i < 8; i++) {
     const k = i * 2.4,
       t = Math.sqrt(i / 9)
@@ -209,7 +210,7 @@ function litter() {
 const straw = litter()
 const strawColor = [0x5a5732, 0xd4ba7e, 0x5a5732, 0x666935]
 stream.seed(24429)
-for (let i = 0; i < 648; i++) {
+for (let i = 0; !soviet && i < 648; i++) {
   const u = 1091 + sample() * 109,
     v = 18 + 573 * sample()
   if (u > 1196 || (v < 112 && u > 1180)) continue
