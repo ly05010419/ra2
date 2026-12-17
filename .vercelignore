@@ -1,10 +1,16 @@
+# Default-deny, like .gitignore: upload only what `vite build` needs, so local
+# artwork and screenshots stay on the developer's machine.
+/*
+!/index.html
+!/package.json
+!/package-lock.json
+!/vite.config.js
+!/src
+!/tools
+
+# vite.config.js imports the cursor plugin; the other tools are not needed.
+/tools/*
+!/tools/cursor.mjs
+
 ._*
-**/._*
 .DS_Store
-node_modules
-dist
-coverage
-tests
-tools
-.env*
-.vercel
